@@ -331,4 +331,53 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get restore_success_message =>
       'Es necesario recargar la aplicación para que los cambios surtan efecto.';
+
+  @override
+  String get quick_match => 'Rápida';
+
+  @override
+  String get favorites => 'Favoritos';
+
+  @override
+  String get other_players => 'Otros jugadores';
+
+  @override
+  String get search_players => 'Buscar jugadores...';
+
+  @override
+  String get guest_only_this_match => 'Solo esta partida (Invitado)';
+
+  @override
+  String get quick_add_player => 'Agregar rápido';
+
+  @override
+  String add_as_guest(String name) {
+    return 'Agregar \"$name\"...';
+  }
+
+  @override
+  String player_number(int number) {
+    return 'Jugador $number';
+  }
+
+  @override
+  String get us => 'Nosotros';
+
+  @override
+  String get them => 'Ellos';
+
+  @override
+  String get me_tag => 'Yo';
+
+  @override
+  String get you_tag => 'Vos';
+
+  @override
+  String get quick_player_name_hint => 'Nombre del jugador...';
+
+  @override
+  String get number_of_players => 'Cantidad de jugadores';
+
+  @override
+  String get no_search_results => 'No se encontraron jugadores';
 }

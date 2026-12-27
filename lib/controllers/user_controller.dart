@@ -8,30 +8,52 @@ class UserController extends ChangeNotifier {
 
   List<User>? get players => _players;
 
-  UserController();
-
-  int sortPlayers(User a, User b) {
-    if (a.favorite && b.favorite) {
-      return a.name.compareTo(b.name);
+  User? get owner {
+    final list = _players;
+    if (list == null) return null;
+    for (final user in list) {
+      if (user.isOwner) return user;
     }
-
-    if (a.favorite) {
-      return 0;
-    }
-
-    if (b.favorite) {
-      return 1;
-    }
-    return a.name.compareTo(b.name);
+    return null;
   }
 
-  Future<void> addPlayer(User newPlayer) async {
+  UserController();
+
+  static int comparePlayers(User a, User b) {
+    if (a.isOwner != b.isOwner) {
+      return a.isOwner ? -1 : 1;
+    }
+    if (a.favorite != b.favorite) {
+      return a.favorite ? -1 : 1;
+    }
+
+    if (a.lastPlayedAt != null && b.lastPlayedAt != null) {
+      final recencyCmp = b.lastPlayedAt!.compareTo(a.lastPlayedAt!);
+      if (recencyCmp != 0) return recencyCmp;
+    } else if (a.lastPlayedAt != null) {
+      return -1;
+    } else if (b.lastPlayedAt != null) {
+      return 1;
+    }
+
+    if (a.matchCount != b.matchCount) {
+      return b.matchCount.compareTo(a.matchCount);
+    }
+
+    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  }
+
+  int sortPlayers(User a, User b) => comparePlayers(a, b);
+
+  Future<User> addPlayer(User newPlayer) async {
     User player = await _userRepository.insertUser(newPlayer);
     _players ??= [];
 
     _players!.add(player);
+    _players!.sort(sortPlayers);
 
     notifyListeners();
+    return player;
   }
 
   Future<void> editPlayer(User editedPlayer) async {
@@ -45,6 +67,8 @@ class UserController extends ChangeNotifier {
     pOnList.initial = editedPlayer.initial;
     pOnList.favorite = editedPlayer.favorite;
 
+    _players!.sort(sortPlayers);
+
     notifyListeners();
   }
 
@@ -56,11 +80,23 @@ class UserController extends ChangeNotifier {
     }
   }
 
+  Future<User> findOrCreateGuest(String name) {
+    return _userRepository.findOrCreateGuest(name);
+  }
+
+  Future<User?> getOwner() async {
+    return owner ?? await _userRepository.getOwner();
+  }
+
   Future<void> initPlayerList() async {
     if (_players != null) {
       _players!.sort(sortPlayers);
       return;
     }
+    await refreshPlayerList();
+  }
+
+  Future<void> refreshPlayerList() async {
     _players = await _userRepository.users();
     _players!.sort(sortPlayers);
     notifyListeners();

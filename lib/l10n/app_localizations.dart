@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -697,6 +694,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We need to reload the app to apply the changes'**
   String get restore_success_message;
+
+  /// No description provided for @quick_match.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick'**
+  String get quick_match;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @other_players.
+  ///
+  /// In en, this message translates to:
+  /// **'Other players'**
+  String get other_players;
+
+  /// No description provided for @search_players.
+  ///
+  /// In en, this message translates to:
+  /// **'Search players...'**
+  String get search_players;
+
+  /// No description provided for @guest_only_this_match.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this match (Guest)'**
+  String get guest_only_this_match;
+
+  /// No description provided for @quick_add_player.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add'**
+  String get quick_add_player;
+
+  /// No description provided for @add_as_guest.
+  ///
+  /// In en, this message translates to:
+  /// **'Add \"{name}\"...'**
+  String add_as_guest(String name);
+
+  /// No description provided for @player_number.
+  ///
+  /// In en, this message translates to:
+  /// **'Player {number}'**
+  String player_number(int number);
+
+  /// No description provided for @us.
+  ///
+  /// In en, this message translates to:
+  /// **'Us'**
+  String get us;
+
+  /// No description provided for @them.
+  ///
+  /// In en, this message translates to:
+  /// **'Them'**
+  String get them;
+
+  /// No description provided for @me_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get me_tag;
+
+  /// No description provided for @you_tag.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get you_tag;
+
+  /// No description provided for @quick_player_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Player name...'**
+  String get quick_player_name_hint;
+
+  /// No description provided for @number_of_players.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of players'**
+  String get number_of_players;
+
+  /// No description provided for @no_search_results.
+  ///
+  /// In en, this message translates to:
+  /// **'No players found'**
+  String get no_search_results;
 }
 
 class _AppLocalizationsDelegate

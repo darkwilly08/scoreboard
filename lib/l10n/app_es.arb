@@ -146,5 +146,36 @@
   "reload": "Recargar",
   "restore_error_invalid_file": "El archivo no es válido. Seleccioná un archivo de respaldo válido con la extensión .db",
   "restore_error_general": "Error restaurando datos",
-  "restore_success_message": "Es necesario recargar la aplicación para que los cambios surtan efecto."
+  "restore_success_message": "Es necesario recargar la aplicación para que los cambios surtan efecto.",
+  "quick_match": "Rápida",
+  "favorites": "Favoritos",
+  "other_players": "Otros jugadores",
+  "search_players": "Buscar jugadores...",
+  "guest_only_this_match": "Solo esta partida (Invitado)",
+  "quick_add_player": "Agregar rápido",
+  "add_as_guest": "Agregar \"{name}\"...",
+  "@add_as_guest": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Juan"
+      }
+    }
+  },
+  "player_number": "Jugador {number}",
+  "@player_number": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "us": "Nosotros",
+  "them": "Ellos",
+  "me_tag": "Yo",
+  "you_tag": "Vos",
+  "quick_player_name_hint": "Nombre del jugador...",
+  "number_of_players": "Cantidad de jugadores",
+  "no_search_results": "No se encontraron jugadores"
 }

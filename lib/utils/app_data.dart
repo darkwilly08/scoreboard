@@ -25,7 +25,7 @@ class AppData {
         onCreate: (Database db, version) async {
       await db.transaction((txn) async {
         await txn.execute(
-          'CREATE TABLE ${Tables.user}(${Tables.user}_id integer primary key autoincrement, ${Tables.user}_name text not null, ${Tables.user}_initial text not null, ${Tables.user}_favorite integer not null)',
+          'CREATE TABLE ${Tables.user}(${Tables.user}_id integer primary key autoincrement, ${Tables.user}_name text not null, ${Tables.user}_initial text not null, ${Tables.user}_favorite integer not null, ${Tables.user}_is_guest integer not null default 0)',
         );
 
         await txn.execute(
@@ -82,6 +82,12 @@ class AppData {
                 .toMap(),
             conflictAlgorithm: ConflictAlgorithm.ignore);
       });
-    }, version: 1);
+    }, onUpgrade: (Database db, int oldVersion, int newVersion) async {
+      if (oldVersion < 2) {
+        await db.execute(
+          'ALTER TABLE ${Tables.user} ADD COLUMN ${Tables.user}_is_guest INTEGER NOT NULL DEFAULT 0',
+        );
+      }
+    }, version: 2);
   }
 }
