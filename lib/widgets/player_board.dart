@@ -1,234 +1,629 @@
+import 'dart:math' as math;
+
 import 'package:anotador/controllers/match_controller.dart';
+import 'package:anotador/design_system/components/app_sheets.dart';
+import 'package:anotador/design_system/tokens.dart';
+import 'package:anotador/l10n/app_localizations.dart';
+import 'package:anotador/model/game.dart';
 import 'package:anotador/model/team.dart';
-import 'package:anotador/widgets/custom_floating_action_button.dart';
-import 'package:anotador/widgets/custom_text_button.dart';
-import 'package:anotador/widgets/custom_text_form_field.dart';
+import 'package:anotador/model/team_status.dart';
 import 'package:anotador/widgets/game_title.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:anotador/l10n/app_localizations.dart';
-import 'package:line_icons/line_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:numberpicker/numberpicker.dart';
 import 'package:provider/provider.dart';
 
+/// Round-by-round scoreboard column for normal games.
 class TeamBoard extends StatefulWidget {
+  const TeamBoard({super.key, required this.team});
+
   final Team team;
-  const TeamBoard({Key? key, required this.team}) : super(key: key);
 
   @override
-  _TeamBoardState createState() => _TeamBoardState();
+  State<TeamBoard> createState() => _TeamBoardState();
 }
 
 class _TeamBoardState extends State<TeamBoard> {
-  late MatchController _matchController;
-  final ScrollController _scrollController = ScrollController();
-  int? _numberField;
-  late int _currentValue;
-  bool _isAddAction = true;
+  late final ScrollController _scrollController;
 
   @override
   void initState() {
-    _matchController = Provider.of<MatchController>(context, listen: false);
     super.initState();
+    _scrollController = ScrollController();
   }
 
-  Future<void> executeAfterBuild() {
-    return Future(() {
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        curve: Curves.easeOut,
-        duration: const Duration(milliseconds: 300),
-      );
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final target = _scrollController.position.maxScrollExtent;
+      final disableAnimations = MediaQuery.disableAnimationsOf(context);
+      if (disableAnimations) {
+        _scrollController.jumpTo(target);
+      } else {
+        _scrollController.animateTo(
+          target,
+          duration: AppMotion.medium,
+          curve: AppMotion.decelerate,
+        );
+      }
     });
   }
 
-  void handleAddScoreBtn() {
-    Navigator.pop(context);
-    int value = _currentValue;
-    if (_numberField != null) {
-      value = _isAddAction ? _numberField! : -1 * _numberField!;
+  Future<void> _handleUndoLatest() async {
+    if (widget.team.scoreList.length <= 1) return;
+    final controller = context.read<MatchController>();
+    HapticFeedback.selectionClick();
+    await controller.removeLatestResult(widget.team);
+    if (mounted) {
+      setState(() {});
     }
-    setState(() {
-      _matchController.addResult(widget.team, value);
-    });
   }
 
-  void handleRemoveLastScoreBtn() {
-    setState(() {
-      _matchController.removeLatestResult(widget.team);
-    });
-  }
+  Future<void> _openScoreEntrySheet() async {
+    final game = widget.team.match?.game;
+    if (game == null) return;
 
-  _showMessageDialog(BuildContext context) => showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          contentPadding: const EdgeInsets.only(top: 8.0),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 8.0),
-          title: Text(widget.team.name),
-          content: SizedBox(
-            width: MediaQuery.of(context).size.width,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    StatefulBuilder(builder: (context, sbSetState) {
-                      return _isAddAction
-                          ? IconButton(
-                              color: Theme.of(context).colorScheme.secondary,
-                              onPressed: () {
-                                setState(() => _isAddAction = false);
-                                sbSetState(() => _isAddAction = false);
-                              },
-                              icon: const Icon(LineIcons.plus),
-                            )
-                          : IconButton(
-                              color: Theme.of(context).colorScheme.secondary,
-                              onPressed: () {
-                                setState(() => _isAddAction = true);
-                                sbSetState(() => _isAddAction = true);
-                              },
-                              icon: const Icon(LineIcons.minus),
-                            );
-                    }),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 16.0),
-                        child: CustomTextFormField(
-                            textInputType: TextInputType.number,
-                            onChanged: (val) =>
-                                _numberField = int.tryParse(val),
-                            inputFormatters: <TextInputFormatter>[
-                              FilteringTextInputFormatter.digitsOnly
-                            ]),
-                      ),
-                    )
-                  ],
-                ),
-                StatefulBuilder(
-                  builder: (context, sbSetState) {
-                    if (widget.team.match?.game.npMinVal == null) {
-                      return Container();
-                    }
-                    return NumberPicker(
-                        axis: Axis.vertical,
-                        value: _currentValue,
-                        minValue: widget.team.match!.game.npMinVal!,
-                        maxValue: widget.team.match!.game.npMaxVal!,
-                        step: widget.team.match!.game.npStep!,
-                        onChanged: (value) {
-                          setState(() => _currentValue = value);
-                          sbSetState(() => _currentValue = value);
-                        });
-                  },
-                ),
-              ],
-            ),
-          ),
-          actions: <Widget>[
-            CustomTextButton(
-                onTap: handleAddScoreBtn,
-                text: AppLocalizations.of(context)!.accept),
-            CustomTextButton(
-                onTap: () => Navigator.pop(context),
-                text: AppLocalizations.of(context)!.cancel),
-          ],
-        ),
-      );
+    HapticFeedback.selectionClick();
+    final int? delta = await showAppBottomSheet<int>(
+      context: context,
+      builder: (sheetContext) => _RoundScoreSheet(
+        team: widget.team,
+        game: game,
+      ),
+    );
+
+    if (delta == null || !mounted) return;
+
+    HapticFeedback.lightImpact();
+    await context.read<MatchController>().addResult(widget.team, delta);
+    if (mounted) {
+      setState(() {});
+      _scrollToBottom();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    executeAfterBuild();
+    final scheme = Theme.of(context).colorScheme;
+    final game = widget.team.match!.game;
+    final scores = widget.team.scoreList;
+    final roundCount = math.max(0, scores.length - 1);
+    final canAddScore = widget.team.status.id == TeamStatus.PLAYING;
+    final double progress = game.targetScore > 0
+        ? (widget.team.lastScore / game.targetScore).clamp(0.0, 1.0)
+        : 0.0;
+
     return Column(
       children: [
-        GameTitle(title: widget.team.name),
+        GameTitle(
+          teamName: widget.team.name,
+          score: widget.team.lastScore,
+          teamStatusId: widget.team.status.id,
+          progress: progress,
+          isDangerProgress: !game.targetScoreWins,
+        ),
         Expanded(
-            child: ListView(
-          controller: _scrollController,
-          children: widget.team.scoreList.mapIndexed((idx, score) {
-            late Widget child;
-            if (idx > 0 && idx == widget.team.scoreList.length - 1) {
-              final int scoreDiff = (score - widget.team.scoreList[idx - 1]);
-              final String diffStr =
-                  scoreDiff > 0 ? "(+$scoreDiff)" : "(-${scoreDiff.abs()})";
-              child = Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.zero,
-                    child: Text(
-                      diffStr,
-                      textAlign: TextAlign.start,
-                      style: TextStyle(
-                          color: scoreDiff > 0
-                              ? Theme.of(context)
-                                  .colorScheme
-                                  .secondary
-                                  .withValues(alpha: 0.4)
-                              : Colors.red.withValues(alpha: 0.4),
-                          fontWeight: FontWeight.w400,
-                          fontSize: 13),
+          child: roundCount == 0
+              ? Center(
+                  child: Container(
+                    width: 24,
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: scheme.outlineVariant.withValues(alpha: 0.6),
+                      borderRadius: AppRadius.chip,
                     ),
                   ),
-                  GestureDetector(
-                    onTap: handleRemoveLastScoreBtn,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 20, top: 5),
-                          child: Text(
-                            score.toString(),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.secondary,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 20,
-                          child: Icon(
-                            LineIcons.broom,
-                            size: 16,
-                            color: Theme.of(context).colorScheme.secondary,
-                          ),
-                        )
-                      ],
-                    ),
-                  )
-                ],
-              );
-            } else {
-              child = Text(
-                score.toString(),
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w300),
-              );
-            }
+                )
+              : ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs,
+                    vertical: AppSpacing.sm,
+                  ),
+                  itemCount: roundCount,
+                  itemBuilder: (context, index) {
+                    final scoreIndex = index + 1;
+                    final total = scores[scoreIndex];
+                    final delta = total - scores[scoreIndex - 1];
+                    final isLatest = scoreIndex == scores.length - 1;
 
-            return FittedBox(
-              fit: BoxFit.scaleDown,
-              child: child,
-            );
-          }).toList(),
-        )),
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: CustomFloatingActionButton(
-            onTap: () {
-              _numberField = null;
-              _currentValue = widget.team.match?.game.npMinVal ?? 0;
-              _isAddAction = true;
-              _showMessageDialog(context);
-            },
-            iconData: LineIcons.plus,
-          ),
-        )
+                    if (isLatest) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                        child: _LatestRoundPill(
+                          total: total,
+                          delta: delta,
+                          onUndo: _handleUndoLatest,
+                        ),
+                      );
+                    }
+
+                    return _PastRoundRow(
+                      total: total,
+                      delta: delta,
+                    );
+                  },
+                ),
+        ),
+        _TeamAddBar(
+          enabled: canAddScore,
+          teamName: widget.team.name,
+          onPressed: _openScoreEntrySheet,
+        ),
       ],
+    );
+  }
+}
+
+class _PastRoundRow extends StatelessWidget {
+  const _PastRoundRow({
+    required this.total,
+    required this.delta,
+  });
+
+  final int total;
+  final int delta;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final deltaText = delta > 0 ? '+$delta' : '$delta';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xxs,
+        vertical: AppSpacing.xxs + 1,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              '$total',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.bodyMedium?.tabular.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xxs + 2),
+          Flexible(
+            child: Text(
+              deltaText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.tabular.copyWith(
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LatestRoundPill extends StatelessWidget {
+  const _LatestRoundPill({
+    required this.total,
+    required this.delta,
+    required this.onUndo,
+  });
+
+  final int total;
+  final int delta;
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+
+    final String deltaText = delta > 0 ? '+$delta' : '$delta';
+    final Color deltaColor = delta > 0
+        ? scheme.primary
+        : delta < 0
+            ? scheme.error
+            : scheme.onSurfaceVariant;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 132;
+
+        final Widget scoreSummary = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment:
+              isCompact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$total',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.titleMedium?.tabular.copyWith(
+                color: scheme.onSurface,
+              ),
+            ),
+            Text(
+              deltaText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelSmall?.tabular.copyWith(
+                color: deltaColor,
+              ),
+            ),
+          ],
+        );
+
+        final Widget undoButton = IconButton(
+          onPressed: onUndo,
+          tooltip: l10n.cancel,
+          icon: Icon(
+            LucideIcons.undo2,
+            size: 18,
+            color: scheme.onSurfaceVariant,
+          ),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          padding: EdgeInsets.zero,
+          visualDensity: VisualDensity.standard,
+        );
+
+        return Container(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: AppRadius.input,
+          ),
+          padding: isCompact
+              ? const EdgeInsets.fromLTRB(
+                  AppSpacing.xs,
+                  AppSpacing.xs,
+                  AppSpacing.xs,
+                  AppSpacing.xxs,
+                )
+              : const EdgeInsets.fromLTRB(
+                  AppSpacing.sm,
+                  AppSpacing.xs,
+                  AppSpacing.xxs,
+                  AppSpacing.xs,
+                ),
+          child: isCompact
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    scoreSummary,
+                    undoButton,
+                  ],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: scoreSummary),
+                    undoButton,
+                  ],
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _TeamAddBar extends StatelessWidget {
+  const _TeamAddBar({
+    required this.enabled,
+    required this.teamName,
+    required this.onPressed,
+  });
+
+  final bool enabled;
+  final String teamName;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xs,
+          AppSpacing.xs,
+          AppSpacing.xs,
+          AppSpacing.sm,
+        ),
+        child: Semantics(
+          button: enabled,
+          label: '$teamName +',
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 140),
+            child: SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton.tonal(
+                onPressed: enabled ? onPressed : null,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                  padding: EdgeInsets.zero,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.input,
+                  ),
+                  backgroundColor: scheme.primaryContainer,
+                  foregroundColor: scheme.onPrimaryContainer,
+                  disabledBackgroundColor:
+                      scheme.surfaceContainerLow.withValues(alpha: 0.7),
+                  disabledForegroundColor:
+                      scheme.onSurfaceVariant.withValues(alpha: 0.38),
+                ),
+                child: const Icon(LucideIcons.plus, size: 22),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoundScoreSheet extends StatefulWidget {
+  const _RoundScoreSheet({
+    required this.team,
+    required this.game,
+  });
+
+  final Team team;
+  final Game game;
+
+  @override
+  State<_RoundScoreSheet> createState() => _RoundScoreSheetState();
+}
+
+class _RoundScoreSheetState extends State<_RoundScoreSheet> {
+  late final TextEditingController _textController;
+  late final bool _hasNumberPicker;
+  late final int _npMin;
+  late final int _npMax;
+  late final int _npStep;
+  late int _pickerValue;
+  bool _isAdd = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController();
+
+    final minVal = widget.game.npMinVal;
+    final maxVal = widget.game.npMaxVal;
+
+    if (minVal != null && maxVal != null && maxVal >= minVal) {
+      _hasNumberPicker = true;
+      _npMin = minVal;
+      _npMax = maxVal;
+      _npStep = (widget.game.npStep != null && widget.game.npStep! > 0)
+          ? widget.game.npStep!
+          : 1;
+      if (_npMin <= 0 && _npMax >= 0) {
+        final stepsToZero = ((0 - _npMin) / _npStep).round();
+        _pickerValue = (_npMin + stepsToZero * _npStep).clamp(_npMin, _npMax);
+      } else {
+        _pickerValue = _npMin;
+      }
+    } else {
+      _hasNumberPicker = false;
+      _npMin = 0;
+      _npMax = 0;
+      _npStep = 1;
+      _pickerValue = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final trimmed = _textController.text.trim();
+    final typed = int.tryParse(trimmed);
+
+    final int value;
+    if (typed != null) {
+      value = _isAdd ? typed : -typed;
+    } else if (_hasNumberPicker) {
+      value = _isAdd ? _pickerValue : -_pickerValue.abs();
+    } else {
+      return;
+    }
+
+    Navigator.pop(context, value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.of(context)!;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final hasTypedValue = int.tryParse(_textController.text.trim()) != null;
+    final canSubmit = _hasNumberPicker || hasTypedValue;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xxs,
+        AppSpacing.lg,
+        bottomInset + AppSpacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  widget.team.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.headlineSmall,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xxs + 2,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  borderRadius: AppRadius.chip,
+                ),
+                child: Text(
+                  '${widget.team.lastScore} / ${widget.game.targetScore}',
+                  style: textTheme.labelMedium?.tabular.copyWith(
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return _isAdd
+                      ? scheme.primaryContainer
+                      : scheme.errorContainer;
+                }
+                return null;
+              }),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return _isAdd
+                      ? scheme.onPrimaryContainer
+                      : scheme.onErrorContainer;
+                }
+                return scheme.onSurfaceVariant;
+              }),
+            ),
+            segments: const [
+              ButtonSegment<bool>(
+                value: true,
+                icon: Icon(LucideIcons.plus, size: 20),
+                tooltip: '+',
+              ),
+              ButtonSegment<bool>(
+                value: false,
+                icon: Icon(LucideIcons.minus, size: 20),
+                tooltip: '-',
+              ),
+            ],
+            selected: {_isAdd},
+            onSelectionChanged: (selection) {
+              HapticFeedback.selectionClick();
+              setState(() => _isAdd = selection.first);
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            controller: _textController,
+            autofocus: !_hasNumberPicker,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            style: textTheme.titleLarge?.tabular,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) {
+              if (canSubmit) _submit();
+            },
+            decoration: InputDecoration(
+              hintText: l10n.table_header_score,
+              prefixIcon: Icon(
+                _isAdd ? LucideIcons.plus : LucideIcons.minus,
+                size: 18,
+                color: _isAdd ? scheme.primary : scheme.error,
+              ),
+            ),
+          ),
+          if (_hasNumberPicker) ...[
+            const SizedBox(height: AppSpacing.md),
+            Center(
+              child: NumberPicker(
+                minValue: _npMin,
+                maxValue: _npMax,
+                step: _npStep,
+                value: _pickerValue,
+                axis: Axis.horizontal,
+                itemCount: 3,
+                itemHeight: 56,
+                itemWidth: 84,
+                haptics: true,
+                textMapper: (numberText) {
+                  if (!_isAdd &&
+                      numberText != '0' &&
+                      !numberText.startsWith('-')) {
+                    return '-$numberText';
+                  }
+                  return numberText;
+                },
+                selectedTextStyle: textTheme.headlineMedium?.tabular.copyWith(
+                  color: _isAdd ? scheme.primary : scheme.error,
+                ),
+                textStyle: textTheme.titleMedium?.tabular.copyWith(
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.55),
+                ),
+                decoration: BoxDecoration(
+                  color: (_isAdd
+                          ? scheme.primaryContainer
+                          : scheme.errorContainer)
+                      .withValues(alpha: 0.35),
+                  borderRadius: AppRadius.input,
+                ),
+                onChanged: (value) {
+                  setState(() {
+                    _pickerValue = value;
+                    if (_textController.text.isNotEmpty) {
+                      _textController.clear();
+                    }
+                  });
+                },
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.lg),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(l10n.cancel),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: FilledButton(
+                  onPressed: canSubmit ? _submit : null,
+                  child: Text(l10n.accept),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

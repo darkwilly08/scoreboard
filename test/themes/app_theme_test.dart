@@ -3,16 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('AppTheme', () {
-    testWidgets('lightTheme configures expected colors and control themes',
+  group('AppTheme (2026 Material 3)', () {
+    testWidgets(
+        'lightTheme configures M3 surfaceContainer hierarchy, predictive back, and controls',
         (WidgetTester tester) async {
       final theme = AppTheme.lightTheme;
 
-      expect(theme.scaffoldBackgroundColor, equals(const Color(0xFFFFFFFF)));
-      expect(theme.dialogTheme.backgroundColor, equals(const Color(0xFFFFFFFF)));
+      expect(theme.useMaterial3, isTrue);
+      expect(theme.brightness, equals(Brightness.light));
+      expect(theme.scaffoldBackgroundColor, equals(theme.colorScheme.surface));
+      expect(
+        theme.dialogTheme.backgroundColor,
+        equals(theme.colorScheme.surfaceContainerLowest),
+      );
+      expect(
+        theme.pageTransitionsTheme.builders[TargetPlatform.android],
+        isA<PredictiveBackPageTransitionsBuilder>(),
+      );
       expect(
         theme.checkboxTheme.fillColor?.resolve({WidgetState.selected}),
-        equals(AppTheme.lightSecondaryColor),
+        equals(theme.colorScheme.primary),
       );
       expect(
         theme.checkboxTheme.fillColor?.resolve({WidgetState.disabled}),
@@ -20,15 +30,15 @@ void main() {
       );
       expect(
         theme.radioTheme.fillColor?.resolve({WidgetState.selected}),
-        equals(AppTheme.lightSecondaryColor),
+        equals(theme.colorScheme.primary),
       );
       expect(
         theme.switchTheme.thumbColor?.resolve({WidgetState.selected}),
-        equals(AppTheme.lightSecondaryColor),
+        equals(theme.colorScheme.onPrimary),
       );
       expect(
         theme.switchTheme.trackColor?.resolve({WidgetState.selected}),
-        equals(AppTheme.lightSecondaryColor),
+        equals(theme.colorScheme.primary),
       );
 
       await tester.pumpWidget(
@@ -48,20 +58,30 @@ void main() {
       final scaffoldContext = tester.element(find.byType(Scaffold));
       expect(
         Theme.of(scaffoldContext).scaffoldBackgroundColor,
-        equals(AppTheme.lightBackgroundColor),
+        equals(AppTheme.lightColorScheme.surface),
       );
       expect(
-        Theme.of(scaffoldContext).dialogTheme.backgroundColor,
-        equals(AppTheme.lightSurfaceColor),
+        Theme.of(scaffoldContext).colorScheme.surfaceContainerLow,
+        equals(AppTheme.lightColorScheme.surfaceContainerLow),
       );
     });
 
-    testWidgets('darkTheme preserves scaffold and dialog background colors',
+    testWidgets(
+        'darkTheme configures M3 dark tonal surfaces and predictive back',
         (WidgetTester tester) async {
       final theme = AppTheme.darkTheme;
 
-      expect(theme.scaffoldBackgroundColor, equals(const Color(0xFF121212)));
-      expect(theme.dialogTheme.backgroundColor, equals(const Color(0xFF1E1E1E)));
+      expect(theme.useMaterial3, isTrue);
+      expect(theme.brightness, equals(Brightness.dark));
+      expect(theme.scaffoldBackgroundColor, equals(theme.colorScheme.surface));
+      expect(
+        theme.dialogTheme.backgroundColor,
+        equals(theme.colorScheme.surfaceContainerHigh),
+      );
+      expect(
+        theme.pageTransitionsTheme.builders[TargetPlatform.android],
+        isA<PredictiveBackPageTransitionsBuilder>(),
+      );
 
       await tester.pumpWidget(
         MaterialApp(
@@ -75,11 +95,11 @@ void main() {
       final scaffoldContext = tester.element(find.byType(Scaffold));
       expect(
         Theme.of(scaffoldContext).scaffoldBackgroundColor,
-        equals(const Color(0xFF121212)),
+        equals(AppTheme.darkColorScheme.surface),
       );
       expect(
-        Theme.of(scaffoldContext).dialogTheme.backgroundColor,
-        equals(const Color(0xFF1E1E1E)),
+        Theme.of(scaffoldContext).colorScheme.surfaceContainerHigh,
+        equals(AppTheme.darkColorScheme.surfaceContainerHigh),
       );
     });
   });

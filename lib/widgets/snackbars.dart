@@ -1,20 +1,106 @@
+import 'package:anotador/design_system/tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+/// Displays a floating M3 success snackbar using active theme tokens.
+void showSuccessSnackBar(
+  BuildContext context,
+  String message, {
+  Duration duration = const Duration(milliseconds: 2200),
+}) {
+  final scheme = Theme.of(context).colorScheme;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.primaryContainer,
+        duration: duration,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        content: Row(
+          children: [
+            Icon(
+              LucideIcons.circleCheck,
+              size: 18,
+              color: scheme.onPrimaryContainer,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                message,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+}
+
+/// Displays a floating M3 error snackbar using active theme tokens.
+void showErrorSnackBar(
+  BuildContext context,
+  String message, {
+  Duration duration = const Duration(milliseconds: 3500),
+}) {
+  final scheme = Theme.of(context).colorScheme;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.errorContainer,
+        duration: duration,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        content: Row(
+          children: [
+            Icon(
+              LucideIcons.circleAlert,
+              size: 18,
+              color: scheme.onErrorContainer,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                message,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.onErrorContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+}
 
 class SuccessSnackBar extends SnackBar {
-  SuccessSnackBar(String message, {Duration? duration})
+  SuccessSnackBar(String message, {super.key, Duration? duration})
       : super(
-            content: Text(
-              message,
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: const Color(0xFF018786),
-            duration: duration ?? const Duration(milliseconds: 1000));
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            message,
+            style: const TextStyle(color: Colors.white),
+          ),
+          backgroundColor: const Color(0xFF0B7A5C),
+          duration: duration ?? const Duration(milliseconds: 2200),
+        );
 }
 
 class DangerSnackBar extends SnackBar {
-  const DangerSnackBar(Widget content)
+  const DangerSnackBar(Widget content, {super.key})
       : super(
-            content: content,
-            backgroundColor: Colors.redAccent,
-            duration: const Duration(milliseconds: 4000));
+          behavior: SnackBarBehavior.floating,
+          content: content,
+          backgroundColor: const Color(0xFFC9372C),
+          duration: const Duration(milliseconds: 3500),
+        );
 }

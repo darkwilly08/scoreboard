@@ -2,879 +2,1445 @@ import 'package:anotador/constants/const_variables.dart';
 import 'package:anotador/controllers/game_controller.dart';
 import 'package:anotador/controllers/match_controller.dart';
 import 'package:anotador/controllers/user_controller.dart';
+import 'package:anotador/design_system/design_system.dart';
+import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/model/game.dart';
-import 'package:anotador/model/match.dart';
 import 'package:anotador/model/team.dart';
 import 'package:anotador/model/truco/truco_score.dart';
 import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/model/user.dart';
 import 'package:anotador/pages/game_settings.dart';
 import 'package:anotador/pages/pick_players_page.dart';
-import 'package:anotador/patterns/widget_view.dart';
 import 'package:anotador/routes/routes.dart';
-import 'package:anotador/themes/app_theme.dart';
-import 'package:anotador/widgets/back_header.dart';
-import 'package:anotador/widgets/custom_floating_action_button.dart';
-import 'package:anotador/widgets/custom_text_button.dart';
-import 'package:anotador/widgets/dialogs/input_dialog.dart';
-import 'package:anotador/widgets/dialogs/single_choice_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:anotador/l10n/app_localizations.dart';
-import 'package:line_icons/line_icons.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:settings_ui/settings_ui.dart';
 
 enum _MatchMode { quick, ffa, teams }
 
 class MatchPreparationScreen extends StatefulWidget {
-  static const String routeName = "/match/preparation";
+  static const String routeName = '/match/preparation';
+
   final Game selectedGame;
 
-  const MatchPreparationScreen({Key? key, required this.selectedGame})
-      : super(key: key);
+  const MatchPreparationScreen({
+    super.key,
+    required this.selectedGame,
+  });
 
   @override
-  _MatchPreparationScreenState createState() => _MatchPreparationScreenState();
+  State<MatchPreparationScreen> createState() => _MatchPreparationScreenState();
 }
 
 class _MatchPreparationScreenState extends State<MatchPreparationScreen>
     with WidgetsBindingObserver {
-  late MatchController _matchController;
-  late GameController _gameController;
-  late UserController _userController;
   _MatchMode _mode = _MatchMode.quick;
-  List<User>? ffaList;
-  List<User>? playersTeamA;
-  List<User>? playersTeamB;
-  late String teamAName = AppLocalizations.of(context)!.team + " A";
-  late String teamBName = AppLocalizations.of(context)!.team + " B";
+  bool _initializedQuickSlots = false;
+  bool _isStarting = false;
+  bool _isAddingQuickGuest = false;
 
-  late final TextEditingController _quickTeamAController =
-      TextEditingController();
-  late final TextEditingController _quickTeamBController =
-      TextEditingController();
+  // Quick mode — Truco teams
+  final TextEditingController _trucoTeamAController = TextEditingController();
+  final TextEditingController _trucoTeamBController = TextEditingController();
 
+  // Quick mode — Normal game
   User? _quickOwner;
   final List<String> _quickGuestNames = [];
-  bool _isAddingQuickPlayer = false;
   final TextEditingController _quickAddController = TextEditingController();
   final FocusNode _quickAddFocusNode = FocusNode();
-  final ScrollController _scrollController = ScrollController();
-  final GlobalKey _quickAddKey = GlobalKey();
-  double _lastBottomInset = 0;
+  final GlobalKey _quickAddFieldKey = GlobalKey();
 
-  bool _quickInitialized = false;
-  bool _isStarting = false;
+  // FFA & Teams mode
+  List<User> _ffaPlayers = [];
+  List<User> _teamAPlayers = [];
+  List<User> _teamBPlayers = [];
+
+  double _lastBottomInset = 0;
 
   @override
   void initState() {
-    WidgetsBinding.instance.addObserver(this);
-    _matchController = Provider.of<MatchController>(context, listen: false);
-    _gameController = Provider.of<GameController>(context, listen: false);
-    _userController = Provider.of<UserController>(context, listen: false);
-    _initGameController();
-    checkMatchInProgress();
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    context.read<GameController>().setSelected(widget.selectedGame);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _checkOngoingMatch();
+      }
+    });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_quickInitialized) {
-      _quickInitialized = true;
-      _initQuickSlots();
+    if (_initializedQuickSlots) return;
+    _initializedQuickSlots = true;
+
+    final l10n = AppLocalizations.of(context)!;
+    if (widget.selectedGame is TrucoGame) {
+      _trucoTeamAController.text = l10n.us;
+      _trucoTeamBController.text = l10n.them;
+    } else {
+      _loadOwner();
     }
   }
 
   @override
   void didChangeMetrics() {
-    final views = WidgetsBinding.instance.platformDispatcher.views;
-    if (views.isEmpty) return;
-    final bottomInset = views.first.viewInsets.bottom;
-    if (bottomInset != _lastBottomInset) {
-      _lastBottomInset = bottomInset;
-      if (bottomInset > 0 &&
-          _isAddingQuickPlayer &&
-          _quickAddFocusNode.hasFocus) {
-        _scheduleScrollToQuickInput();
-      }
+    super.didChangeMetrics();
+    if (!mounted) return;
+    final view = View.maybeOf(context);
+    if (view == null) return;
+    final bottomInset = view.viewInsets.bottom / view.devicePixelRatio;
+    final keyboardOpening = bottomInset > _lastBottomInset && bottomInset > 0;
+    _lastBottomInset = bottomInset;
+
+    if (keyboardOpening && _quickAddFocusNode.hasFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _scrollQuickAddIntoView();
+      });
     }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _quickTeamAController.dispose();
-    _quickTeamBController.dispose();
+    _trucoTeamAController.dispose();
+    _trucoTeamBController.dispose();
     _quickAddController.dispose();
     _quickAddFocusNode.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
-  void _scheduleScrollToQuickInput() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final ctx = _quickAddKey.currentContext;
-      if (ctx != null) {
-        Scrollable.ensureVisible(
-          ctx,
-          alignment: 1.0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
-      } else if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
-      }
-    });
+  Future<void> _loadOwner() async {
+    final owner = await context.read<UserController>().getOwner();
+    if (!mounted) return;
+    setState(() => _quickOwner = owner);
   }
 
-  Future<void> _initQuickSlots() async {
+  Future<void> _checkOngoingMatch() async {
+    final gameId = widget.selectedGame.id;
+    if (gameId == null) return;
+
+    final matchController = context.read<MatchController>();
+    final ongoing = await matchController.getMatchInProgressByGameId(gameId);
+    if (ongoing == null || !mounted) return;
+
     final l10n = AppLocalizations.of(context)!;
-    if (widget.selectedGame is TrucoGame) {
-      _quickTeamAController.text = l10n.us;
-      _quickTeamBController.text = l10n.them;
+    final shouldContinue = await showAppConfirmDialog(
+      context: context,
+      barrierDismissible: false,
+      title: l10n.match_in_progress,
+      message: l10n.continue_match_question,
+      confirmLabel: l10n.accept,
+      cancelLabel: l10n.cancel,
+    );
+
+    if (!mounted) return;
+
+    if (shouldContinue == true) {
+      matchController.continueMatch(ongoing);
+      Navigator.pushReplacementNamed(context, Routes.matchBoard);
     } else {
-      final owner = await _userController.getOwner();
-      if (!mounted) return;
-      setState(() {
-        _quickOwner = owner;
-      });
+      await matchController.cancelMatchesByGameId(gameId);
     }
   }
 
-  void handleStartAddingQuickPlayer() {
-    setState(() {
-      _isAddingQuickPlayer = true;
-    });
+  void _scrollQuickAddIntoView() {
+    final targetContext = _quickAddFieldKey.currentContext;
+    if (targetContext == null || !mounted) return;
+    Scrollable.ensureVisible(
+      targetContext,
+      duration: AppMotion.durationOf(context, AppMotion.medium),
+      curve: AppMotion.decelerate,
+      alignment: 0.85,
+    );
+  }
+
+  void _revealQuickAddInput() {
+    HapticFeedback.selectionClick();
+    setState(() => _isAddingQuickGuest = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _quickAddFocusNode.requestFocus();
-        _scheduleScrollToQuickInput();
-      }
+      if (!mounted) return;
+      _quickAddFocusNode.requestFocus();
+      _scrollQuickAddIntoView();
     });
   }
 
-  void handleSubmitQuickPlayer([String? _]) {
-    final name = _quickAddController.text.trim();
-    if (name.isEmpty) {
-      _quickAddFocusNode.requestFocus();
-      _scheduleScrollToQuickInput();
+  void _submitQuickGuest() {
+    final trimmed = _quickAddController.text.trim();
+    if (trimmed.isEmpty) {
+      _quickAddFocusNode.unfocus();
+      setState(() => _isAddingQuickGuest = false);
       return;
     }
+
+    HapticFeedback.selectionClick();
     setState(() {
-      _quickGuestNames.add(name);
+      _quickGuestNames.add(trimmed);
       _quickAddController.clear();
     });
+    _quickAddFocusNode.requestFocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _quickAddFocusNode.requestFocus();
-        _scheduleScrollToQuickInput();
-      }
+      _scrollQuickAddIntoView();
     });
   }
 
-  void handleRemoveQuickGuestAt(int index) {
+  void _removeQuickGuest(int index) {
+    HapticFeedback.selectionClick();
     setState(() {
       _quickGuestNames.removeAt(index);
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return _MatchPreparationPhoneView(this);
-  }
-
-  Future<void> _initGameController() async {
-    await _gameController.setSelected(widget.selectedGame);
-  }
-
-  Future<void> checkMatchInProgress() async {
-    var m = await _matchController
-        .getMatchInProgressByGameId(widget.selectedGame.id!);
-    if (m != null && mounted) {
-      _showMessageDialog(m, context);
-    }
-  }
-
-  _showMessageDialog(Match m, BuildContext context) => showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          title: Text(AppLocalizations.of(context)!.match_in_progress),
-          content: Text(AppLocalizations.of(context)!.continue_match_question),
-          actions: <Widget>[
-            CustomTextButton(
-                onTap: () => handleContinueMatch(m),
-                text: AppLocalizations.of(context)!.accept),
-            CustomTextButton(
-                onTap: () => handleCancelMatchesByGameId(),
-                text: AppLocalizations.of(context)!.cancel),
-          ],
-        ),
-      );
-
-  void handleContinueMatch(Match match) {
-    Navigator.of(context).pop();
-    _matchController.continueMatch(match);
-    goToMatch();
-  }
-
-  void handleCancelMatchesByGameId() async {
-    Navigator.of(context).pop();
-    await _matchController.cancelMatchesByGameId(widget.selectedGame.id!);
-  }
-
-  void handleAddPlayerBtn(List<User>? alreadySelectedPlayers,
-      List<User>? unavailablePlayers, Function(List<User>?) onPlayers) {
-    Navigator.push(
+  void _openFfaPicker() {
+    HapticFeedback.selectionClick();
+    Navigator.push<void>(
       context,
-      MaterialPageRoute(
-        builder: (context) => PickPlayersScreen(
-            preSelectedUsers: alreadySelectedPlayers,
-            unavailableUsers: unavailablePlayers,
-            onConfirmSelection: onPlayers),
+      MaterialPageRoute<void>(
+        builder: (_) => PickPlayersScreen(
+          preSelectedUsers: _ffaPlayers,
+          unavailableUsers: null,
+          onConfirmSelection: (selected) {
+            if (!mounted) return;
+            setState(() => _ffaPlayers = List<User>.from(selected));
+          },
+        ),
       ),
     );
   }
 
-  void handleAddPlayerBtnToFFA() {
-    handleAddPlayerBtn(
-        ffaList, null, (players) => setState(() => ffaList = players));
+  void _openTeamPicker({required bool isTeamA}) {
+    HapticFeedback.selectionClick();
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => PickPlayersScreen(
+          preSelectedUsers: isTeamA ? _teamAPlayers : _teamBPlayers,
+          unavailableUsers: isTeamA ? _teamBPlayers : _teamAPlayers,
+          onConfirmSelection: (selected) {
+            if (!mounted) return;
+            setState(() {
+              if (isTeamA) {
+                _teamAPlayers = List<User>.from(selected);
+              } else {
+                _teamBPlayers = List<User>.from(selected);
+              }
+            });
+          },
+        ),
+      ),
+    );
   }
 
-  void handleAddPlayerBtnToTeamA() {
-    handleAddPlayerBtn(playersTeamA, playersTeamB,
-        (players) => setState(() => playersTeamA = players));
+  Future<List<Team>?> _buildTeams(
+    AppLocalizations l10n,
+    UserController userController,
+  ) async {
+    switch (_mode) {
+      case _MatchMode.quick:
+        if (widget.selectedGame is TrucoGame) {
+          final rawA = _trucoTeamAController.text.trim();
+          final rawB = _trucoTeamBController.text.trim();
+          final nameA = rawA.isEmpty ? l10n.us : rawA;
+          final nameB = rawB.isEmpty ? l10n.them : rawB;
+
+          final owner = await userController.getOwner();
+          final playerA = owner ?? await userController.findOrCreateGuest(nameA);
+          final playerB = await userController.findOrCreateGuest(nameB);
+
+          return [
+            Team.createTeam([playerA], teamName: nameA).single,
+            Team.createTeam([playerB], teamName: nameB).single,
+          ];
+        } else {
+          final pending = _quickAddController.text.trim();
+          if (pending.isNotEmpty) {
+            _quickGuestNames.add(pending);
+            _quickAddController.clear();
+          }
+
+          if (_quickGuestNames.isEmpty) {
+            return null;
+          }
+
+          final owner = _quickOwner ?? await userController.getOwner();
+          final List<User> participants = [
+            ?owner,
+          ];
+
+          for (final guestName in _quickGuestNames) {
+            participants.add(await userController.findOrCreateGuest(guestName));
+          }
+
+          if (participants.length < 2) {
+            return null;
+          }
+
+          return Team.createTeam(participants, oneTeamPerUser: true);
+        }
+
+      case _MatchMode.ffa:
+        if (_ffaPlayers.isEmpty) return null;
+        return Team.createTeam(_ffaPlayers, oneTeamPerUser: true);
+
+      case _MatchMode.teams:
+        if (_teamAPlayers.isEmpty || _teamBPlayers.isEmpty) return null;
+        final teamAName = '${l10n.team} A';
+        final teamBName = '${l10n.team} B';
+        return [
+          Team.createTeam(_teamAPlayers, teamName: teamAName).single,
+          Team.createTeam(_teamBPlayers, teamName: teamBName).single,
+        ];
+    }
   }
 
-  void handleAddPlayerBtnToTeamB() {
-    handleAddPlayerBtn(playersTeamB, playersTeamA,
-        (players) => setState(() => playersTeamB = players));
-  }
+  Future<void> _onStartPressed() async {
+    if (_isStarting) return;
+    FocusScope.of(context).unfocus();
 
-  void handleRemovePlayerFromFFA(User user) {
-    setState(() {
-      ffaList?.removeWhere((u) => u.id == user.id);
-    });
-  }
+    setState(() => _isStarting = true);
 
-  void handleRemovePlayerFromTeamA(User user) {
-    setState(() {
-      playersTeamA?.removeWhere((u) => u.id == user.id);
-    });
-  }
-
-  void handleRemovePlayerFromTeamB(User user) {
-    setState(() {
-      playersTeamB?.removeWhere((u) => u.id == user.id);
-    });
-  }
-
-  void handleRulesTargetScoreChanged(int targetScore) {
-    _gameController.updateTargetScore(targetScore);
-  }
-
-  //only for Truco
-  void handleRulesScoreInfoChanged(TrucoScore scoreInfo) {
-    _gameController.updateScoreInfo(scoreInfo);
-  }
-
-  void handleRulesTargetScoreWinsChanged(bool targetScoreWins) {
-    _gameController.updateTargetScoreWins(targetScoreWins);
-  }
-
-  void handleMoreSettings(BuildContext context) {
-    Navigator.pushNamed(context, GameSettings.routeName);
-  }
-
-  void handleModeChanged(_MatchMode nextMode) {
-    setState(() {
-      _mode = nextMode;
-    });
-  }
-
-  Future<List<Team>?> _createQuickTeams() async {
     final l10n = AppLocalizations.of(context)!;
-    final owner = _quickOwner ?? await _userController.getOwner();
+    final userController = context.read<UserController>();
+    final matchController = context.read<MatchController>();
 
-    if (widget.selectedGame is TrucoGame) {
-      final rawA = _quickTeamAController.text.trim();
-      final rawB = _quickTeamBController.text.trim();
-      final nameA = rawA.isEmpty ? l10n.us : rawA;
-      final nameB = rawB.isEmpty ? l10n.them : rawB;
+    try {
+      final teams = await _buildTeams(l10n, userController);
+      if (!mounted) return;
 
-      final playerA = owner ?? await _userController.findOrCreateGuest(nameA);
-      final playerB = await _userController.findOrCreateGuest(nameB);
-
-      return [
-        Team.createTeam([playerA], teamName: nameA).single,
-        Team.createTeam([playerB], teamName: nameB).single,
-      ];
-    }
-
-    final pending = _quickAddController.text.trim();
-    if (pending.isNotEmpty) {
-      _quickGuestNames.add(pending);
-      _quickAddController.clear();
-    }
-
-    if (_quickGuestNames.isEmpty) {
-      return null;
-    }
-
-    final List<Team> teams = [];
-    if (owner != null) {
-      teams.add(Team.createTeam([owner], teamName: owner.name).single);
-    }
-    for (final name in _quickGuestNames) {
-      final guest = await _userController.findOrCreateGuest(name);
-      teams.add(Team.createTeam([guest], teamName: name).single);
-    }
-    return teams.length >= 2 ? teams : null;
-  }
-
-  List<Team>? _createTeams() {
-    List<Team> teams = [];
-    if (_mode == _MatchMode.ffa && ffaList != null) {
-      teams = Team.createTeam(ffaList!, oneTeamPerUser: true);
-    } else if (_mode == _MatchMode.teams &&
-        playersTeamA != null &&
-        playersTeamB != null &&
-        playersTeamA!.isNotEmpty &&
-        playersTeamB!.isNotEmpty) {
-      //TODO improve this to handle N teams
-      var teamA = Team.createTeam(playersTeamA!, teamName: teamAName).single;
-      var teamB = Team.createTeam(playersTeamB!, teamName: teamBName).single;
-
-      teams.add(teamA);
-      teams.add(teamB);
-    }
-
-    if (teams.isEmpty) return null;
-
-    return teams;
-  }
-
-  Future<void> _showNoPlayersDialog() async {
-    return showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(AppLocalizations.of(context)!.no_selected_players),
-          content: SingleChildScrollView(
-            child: ListBody(
-              children: <Widget>[
-                Text(AppLocalizations.of(context)!.no_players_description),
-              ],
-            ),
+      if (teams == null) {
+        HapticFeedback.heavyImpact();
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.no_selected_players),
+            content: Text(l10n.no_players_description),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l10n.back),
+              ),
+            ],
           ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(AppLocalizations.of(context)!.back),
+        );
+        return;
+      }
+
+      HapticFeedback.lightImpact();
+      final isFFA = _mode == _MatchMode.quick
+          ? widget.selectedGame is! TrucoGame
+          : _mode == _MatchMode.ffa;
+
+      await matchController.start(widget.selectedGame, isFFA, teams);
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, Routes.matchBoard);
+    } finally {
+      if (mounted) {
+        setState(() => _isStarting = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isTruco = widget.selectedGame is TrucoGame;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(LucideIcons.arrowLeft, size: 20),
+          tooltip: l10n.back,
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        title: _PreparationHeaderTitle(
+          fallbackName: widget.selectedGame.name,
+          badgeLabel: l10n.new_match,
+        ),
+        actions: [
+          if (!isTruco)
+            IconButton(
+              icon: const Icon(LucideIcons.slidersHorizontal, size: 20),
+              tooltip: l10n.customize_game,
               onPressed: () {
-                Navigator.of(context).pop();
+                HapticFeedback.selectionClick();
+                Navigator.pushNamed(context, Routes.gameSettings);
               },
+            ),
+          const SizedBox(width: AppSpacing.xxs),
+        ],
+      ),
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.xs,
+              AppSpacing.md,
+              AppSpacing.xl + bottomPadding,
+            ),
+            children: [
+              _MatchModeSelector(
+                selectedMode: _mode,
+                onChanged: (next) {
+                  HapticFeedback.selectionClick();
+                  FocusScope.of(context).unfocus();
+                  setState(() => _mode = next);
+                },
+              ),
+              const SizedBox(height: AppSpacing.md),
+              AnimatedSize(
+                duration: AppMotion.durationOf(context, AppMotion.medium),
+                curve: AppMotion.emphasized,
+                alignment: Alignment.topCenter,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.durationOf(context, AppMotion.medium),
+                  switchInCurve: AppMotion.emphasized,
+                  switchOutCurve: AppMotion.accelerate,
+                  transitionBuilder: (child, animation) {
+                    if (disableAnimations) return child;
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.03),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: KeyedSubtree(
+                    key: ValueKey(_mode),
+                    child: _RosterContent(
+                      mode: _mode,
+                      isTruco: isTruco,
+                      trucoTeamAController: _trucoTeamAController,
+                      trucoTeamBController: _trucoTeamBController,
+                      quickOwner: _quickOwner,
+                      quickGuestNames: _quickGuestNames,
+                      isAddingQuickGuest: _isAddingQuickGuest,
+                      quickAddController: _quickAddController,
+                      quickAddFocusNode: _quickAddFocusNode,
+                      quickAddFieldKey: _quickAddFieldKey,
+                      onRevealQuickAdd: _revealQuickAddInput,
+                      onSubmitQuickGuest: _submitQuickGuest,
+                      onRemoveQuickGuest: _removeQuickGuest,
+                      ffaPlayers: _ffaPlayers,
+                      onPickFfaPlayers: _openFfaPicker,
+                      onRemoveFfaPlayer: (user) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _ffaPlayers.remove(user));
+                      },
+                      teamAPlayers: _teamAPlayers,
+                      teamBPlayers: _teamBPlayers,
+                      onPickTeamA: () => _openTeamPicker(isTeamA: true),
+                      onPickTeamB: () => _openTeamPicker(isTeamA: false),
+                      onRemoveTeamAPlayer: (user) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _teamAPlayers.remove(user));
+                      },
+                      onRemoveTeamBPlayer: (user) {
+                        HapticFeedback.selectionClick();
+                        setState(() => _teamBPlayers.remove(user));
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              _QuickRulesSection(fallbackGame: widget.selectedGame),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: _StickyStartBar(
+        isStarting: _isStarting,
+        onStart: _onStartPressed,
+      ),
+    );
+  }
+}
+
+class _PreparationHeaderTitle extends StatelessWidget {
+  const _PreparationHeaderTitle({
+    required this.fallbackName,
+    required this.badgeLabel,
+  });
+
+  final String fallbackName;
+  final String badgeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Selector<GameController, String>(
+      selector: (_, controller) =>
+          controller.selectedGame?.name ?? fallbackName,
+      builder: (context, gameName, _) {
+        return Row(
+          children: [
+            Flexible(
+              child: Text(
+                gameName,
+                style: textTheme.titleLarge,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 112),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs + 2,
+                  vertical: AppSpacing.xxs,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  borderRadius: AppRadius.chip,
+                ),
+                child: Text(
+                  badgeLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             ),
           ],
         );
       },
     );
   }
+}
 
-  Future<void> handleStartBtn() async {
-    if (_isStarting) return;
-    _isStarting = true;
-    try {
-      final List<Team>? teams = _mode == _MatchMode.quick
-          ? await _createQuickTeams()
-          : _createTeams();
+class _MatchModeSelector extends StatelessWidget {
+  const _MatchModeSelector({
+    required this.selectedMode,
+    required this.onChanged,
+  });
 
-      if (teams == null) {
-        if (mounted) {
-          _showNoPlayersDialog();
-        }
-        return;
-      }
+  final _MatchMode selectedMode;
+  final ValueChanged<_MatchMode> onChanged;
 
-      final bool isFFA = _mode == _MatchMode.quick
-          ? widget.selectedGame is! TrucoGame
-          : _mode == _MatchMode.ffa;
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
 
-      await _matchController.start(widget.selectedGame, isFFA, teams);
-      if (mounted) {
-        goToMatch();
-      }
-    } finally {
-      _isStarting = false;
-    }
-  }
-
-  void goToMatch() {
-    Navigator.pushReplacementNamed(context, Routes.matchBoard);
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<_MatchMode>(
+        showSelectedIcon: false,
+        style: const ButtonStyle(
+          minimumSize: WidgetStatePropertyAll(Size(48, 48)),
+          padding: WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+          ),
+        ),
+        segments: [
+          ButtonSegment<_MatchMode>(
+            value: _MatchMode.quick,
+            icon: const Icon(LucideIcons.zap, size: 16),
+            label: Text(
+              l10n.quick_match,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          ButtonSegment<_MatchMode>(
+            value: _MatchMode.ffa,
+            label: Text(
+              l10n.ffa,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          ButtonSegment<_MatchMode>(
+            value: _MatchMode.teams,
+            label: Text(
+              l10n.teams,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+        selected: {selectedMode},
+        onSelectionChanged: (selection) {
+          if (selection.isNotEmpty) {
+            onChanged(selection.first);
+          }
+        },
+      ),
+    );
   }
 }
 
-class _MatchPreparationPhoneView
-    extends WidgetView<MatchPreparationScreen, _MatchPreparationScreenState> {
-  const _MatchPreparationPhoneView(state, {Key? key}) : super(state, key: key);
+class _RosterContent extends StatelessWidget {
+  const _RosterContent({
+    required this.mode,
+    required this.isTruco,
+    required this.trucoTeamAController,
+    required this.trucoTeamBController,
+    required this.quickOwner,
+    required this.quickGuestNames,
+    required this.isAddingQuickGuest,
+    required this.quickAddController,
+    required this.quickAddFocusNode,
+    required this.quickAddFieldKey,
+    required this.onRevealQuickAdd,
+    required this.onSubmitQuickGuest,
+    required this.onRemoveQuickGuest,
+    required this.ffaPlayers,
+    required this.onPickFfaPlayers,
+    required this.onRemoveFfaPlayer,
+    required this.teamAPlayers,
+    required this.teamBPlayers,
+    required this.onPickTeamA,
+    required this.onPickTeamB,
+    required this.onRemoveTeamAPlayer,
+    required this.onRemoveTeamBPlayer,
+  });
 
-  _showTargetScoreInputDialog(BuildContext context) async {
-    var dialog = InputDialog(
-        title: Text(AppLocalizations.of(context)!.target_score),
-        isNumber: true,
-        val: widget.selectedGame.targetScore.toString());
-    String? valStr = await dialog.show(context);
+  final _MatchMode mode;
+  final bool isTruco;
+  final TextEditingController trucoTeamAController;
+  final TextEditingController trucoTeamBController;
+  final User? quickOwner;
+  final List<String> quickGuestNames;
+  final bool isAddingQuickGuest;
+  final TextEditingController quickAddController;
+  final FocusNode quickAddFocusNode;
+  final GlobalKey quickAddFieldKey;
+  final VoidCallback onRevealQuickAdd;
+  final VoidCallback onSubmitQuickGuest;
+  final ValueChanged<int> onRemoveQuickGuest;
+  final List<User> ffaPlayers;
+  final VoidCallback onPickFfaPlayers;
+  final ValueChanged<User> onRemoveFfaPlayer;
+  final List<User> teamAPlayers;
+  final List<User> teamBPlayers;
+  final VoidCallback onPickTeamA;
+  final VoidCallback onPickTeamB;
+  final ValueChanged<User> onRemoveTeamAPlayer;
+  final ValueChanged<User> onRemoveTeamBPlayer;
 
-    int? score = valStr != null ? int.tryParse(valStr) : null;
-    if (score != null) {
-      state.handleRulesTargetScoreChanged(score);
+  @override
+  Widget build(BuildContext context) {
+    switch (mode) {
+      case _MatchMode.quick:
+        if (isTruco) {
+          return _QuickTrucoRoster(
+            teamAController: trucoTeamAController,
+            teamBController: trucoTeamBController,
+          );
+        }
+        return _QuickNormalRoster(
+          owner: quickOwner,
+          guestNames: quickGuestNames,
+          isAddingGuest: isAddingQuickGuest,
+          addController: quickAddController,
+          addFocusNode: quickAddFocusNode,
+          addFieldKey: quickAddFieldKey,
+          onRevealInput: onRevealQuickAdd,
+          onSubmitGuest: onSubmitQuickGuest,
+          onRemoveGuest: onRemoveQuickGuest,
+        );
+      case _MatchMode.ffa:
+        return _FfaRoster(
+          players: ffaPlayers,
+          onPickPlayers: onPickFfaPlayers,
+          onRemovePlayer: onRemoveFfaPlayer,
+        );
+      case _MatchMode.teams:
+        return _TeamsRoster(
+          teamAPlayers: teamAPlayers,
+          teamBPlayers: teamBPlayers,
+          onPickTeamA: onPickTeamA,
+          onPickTeamB: onPickTeamB,
+          onRemoveTeamAPlayer: onRemoveTeamAPlayer,
+          onRemoveTeamBPlayer: onRemoveTeamBPlayer,
+        );
     }
   }
+}
 
-  void _showTrucoScoreSingleChoiceDialog(BuildContext context) async {
-    var dialog = SingleChoiceDialog<TrucoScore>(
-        title: Text(AppLocalizations.of(context)!.target_score +
-            " (${AppLocalizations.of(context)!.bad_plus_good.toLowerCase()})"),
-        items: AppConstants.trucoPossibleScores,
-        selected: (widget.selectedGame as TrucoGame).scoreInfo);
-    TrucoScore? trucoScore = await dialog.show(context);
-    if (trucoScore != null) {
-      state.handleRulesScoreInfoChanged(trucoScore);
-    }
-  }
+class _QuickTrucoRoster extends StatelessWidget {
+  const _QuickTrucoRoster({
+    required this.teamAController,
+    required this.teamBController,
+  });
 
-  List<SettingsTile> _getQuickSettingsTiles(context) {
-    List<SettingsTile> quickSettings = [
-      SettingsTile(
-        leading: const Icon(LineIcons.flagCheckered),
-        title: Text(AppLocalizations.of(context)!.target_score),
-        value: widget.selectedGame is! TrucoGame
-            ? Text(widget.selectedGame.targetScore.toString())
-            : Text(
-                (widget.selectedGame as TrucoGame).scoreInfo.toString(),
-              ),
-        onPressed: widget.selectedGame is TrucoGame
-            ? _showTrucoScoreSingleChoiceDialog
-            : _showTargetScoreInputDialog,
-      ),
-    ];
-    if (widget.selectedGame is! TrucoGame) {
-      quickSettings.add(SettingsTile.switchTile(
-        leading: const Icon(LineIcons.trophy),
-        title: Text(AppLocalizations.of(context)!.target_score_wins),
-        initialValue: widget.selectedGame.targetScoreWins,
-        onToggle: widget.selectedGame is! TrucoGame
-            ? state.handleRulesTargetScoreWinsChanged
-            : null,
-      ));
-      quickSettings.add(SettingsTile(
-        leading: const Icon(LineIcons.horizontalSliders),
-        title: Text(AppLocalizations.of(context)!.customize_game),
-        onPressed: state.handleMoreSettings,
-      ));
-    }
-    return quickSettings;
-  }
+  final TextEditingController teamAController;
+  final TextEditingController teamBController;
 
-  Widget _buildSettingsList(BuildContext context) {
-    return Consumer<GameController>(builder: (context, gameController, _) {
-      return SettingsList(
-        contentPadding: const EdgeInsetsDirectional.all(0),
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        darkTheme: SettingsThemeData(
-          settingsListBackground: AppTheme.darkTheme.scaffoldBackgroundColor,
-        ),
-        lightTheme: SettingsThemeData(
-          settingsListBackground: AppTheme.lightTheme.scaffoldBackgroundColor,
-        ),
-        sections: [
-          SettingsSection(
-            title: Text(
-              AppLocalizations.of(context)!.rules,
-              style: TextStyle(color: Theme.of(context).colorScheme.secondary),
-            ),
-            tiles: _getQuickSettingsTiles(context),
-          ),
-        ],
-      );
-    });
-  }
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = scheme.brightness == Brightness.dark;
 
-  Widget _buildListHeader(
-      String title, void Function() onAction, BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const Spacer(),
-        CustomFloatingActionButton(
-          onTap: onAction,
-          iconData: LineIcons.plus,
+        AppSectionHeader(title: l10n.teams),
+        Material(
+          color: isDark
+              ? scheme.surfaceContainerLow
+              : scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.card,
+            side: BorderSide(
+              color:
+                  scheme.outlineVariant.withValues(alpha: isDark ? 0.45 : 0.65),
+              width: 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _TrucoTeamField(
+                  controller: teamAController,
+                  label: '${l10n.team} A',
+                  hintText: l10n.us,
+                  textInputAction: TextInputAction.next,
+                  isHighlighted: true,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Divider(
+                          color: scheme.outlineVariant.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xxs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHigh,
+                          borderRadius: AppRadius.chip,
+                        ),
+                        child: Text(
+                          'VS',
+                          style: textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Divider(
+                          color: scheme.outlineVariant.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                _TrucoTeamField(
+                  controller: teamBController,
+                  label: '${l10n.team} B',
+                  hintText: l10n.them,
+                  textInputAction: TextInputAction.done,
+                  isHighlighted: false,
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildListBody(List<User>? elements, String emptyMsg,
-      void Function(User) onRemove, BuildContext context) {
-    if (elements == null || elements.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 16.0),
-        child: Text(emptyMsg),
-      );
-    } else {
-      return Wrap(
-        spacing: 8.0,
-        children: elements
-            .map((e) => InputChip(
-                  label: Text(e.name),
-                  onDeleted: () => onRemove(e),
-                ))
-            .toList(),
-      );
-    }
-  }
+class _TrucoTeamField extends StatelessWidget {
+  const _TrucoTeamField({
+    required this.controller,
+    required this.label,
+    required this.hintText,
+    required this.textInputAction,
+    required this.isHighlighted,
+  });
 
-  Widget _buildQuickSection(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    if (widget.selectedGame is TrucoGame) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+  final TextEditingController controller;
+  final String label;
+  final String hintText;
+  final TextInputAction textInputAction;
+  final bool isHighlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.labelMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Row(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: TextField(
-                controller: state._quickTeamAController,
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  labelText: '${l10n.team} A',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controller,
+              builder: (context, value, _) {
+                final text = value.text.trim();
+                final effective = text.isEmpty ? hintText : text;
+                return AppAvatar(
+                  initial: effective,
+                  seedText: effective,
+                  size: 40,
+                  isHighlighted: isHighlighted,
+                );
+              },
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
               child: TextField(
-                controller: state._quickTeamBController,
+                controller: controller,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: textInputAction,
                 decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  labelText: '${l10n.team} B',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                    borderSide: BorderSide.none,
-                  ),
+                  hintText: hintText,
                 ),
               ),
             ),
           ],
         ),
-      );
-    }
+      ],
+    );
+  }
+}
 
-    final ownerName = state._quickOwner?.name ?? l10n.player_number(1);
-    final ownerInitial = state._quickOwner?.initial ??
-        (ownerName.isNotEmpty ? ownerName[0].toUpperCase() : '?');
+class _QuickNormalRoster extends StatelessWidget {
+  const _QuickNormalRoster({
+    required this.owner,
+    required this.guestNames,
+    required this.isAddingGuest,
+    required this.addController,
+    required this.addFocusNode,
+    required this.addFieldKey,
+    required this.onRevealInput,
+    required this.onSubmitGuest,
+    required this.onRemoveGuest,
+  });
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Card(
-            margin: const EdgeInsets.only(bottom: 8.0),
-            child: ListTile(
-              dense: true,
-              leading: CircleAvatar(
-                radius: 16,
-                backgroundColor: Theme.of(context).colorScheme.secondary,
-                child: Text(
-                  ownerInitial,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Theme.of(context).colorScheme.surface,
+  final User? owner;
+  final List<String> guestNames;
+  final bool isAddingGuest;
+  final TextEditingController addController;
+  final FocusNode addFocusNode;
+  final GlobalKey addFieldKey;
+  final VoidCallback onRevealInput;
+  final VoidCallback onSubmitGuest;
+  final ValueChanged<int> onRemoveGuest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final ownerName = owner?.name ?? l10n.player_number(1);
+    final ownerInitial = owner?.initial ?? ownerName;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSectionHeader(
+          title: l10n.players,
+          trailing: _CountBadge(count: 1 + guestNames.length),
+        ),
+        AppSurfaceGroup(
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Row(
+                  children: [
+                    AppAvatar(
+                      initial: ownerInitial,
+                      seedText: ownerName,
+                      size: 38,
+                      isHighlighted: true,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        ownerName,
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xxs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.primaryContainer,
+                        borderRadius: AppRadius.chip,
+                      ),
+                      child: Text(
+                        l10n.you_tag,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: scheme.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            for (int i = 0; i < guestNames.length; i++)
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.xxs,
+                    AppSpacing.xxs,
+                    AppSpacing.xxs,
+                  ),
+                  child: Row(
+                    children: [
+                      AppAvatar(
+                        initial: guestNames[i],
+                        seedText: guestNames[i],
+                        size: 38,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          guestNames[i],
+                          style: textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          LucideIcons.x,
+                          size: 18,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        tooltip: l10n.cancel,
+                        onPressed: () => onRemoveGuest(i),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              title: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      ownerName,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .secondary
-                          .withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      l10n.you_tag,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Theme.of(context).colorScheme.secondary,
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        AnimatedSwitcher(
+          duration: AppMotion.durationOf(context, AppMotion.medium),
+          switchInCurve: AppMotion.decelerate,
+          switchOutCurve: AppMotion.accelerate,
+          child: isAddingGuest
+              ? KeyedSubtree(
+                  key: addFieldKey,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: addController,
+                          focusNode: addFocusNode,
+                          autofocus: true,
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.next,
+                          onSubmitted: (_) => onSubmitGuest(),
+                          decoration: InputDecoration(
+                            hintText: l10n.quick_player_name_hint,
+                            prefixIcon: const Icon(
+                              LucideIcons.userPlus,
+                              size: 18,
+                            ),
+                          ),
+                        ),
                       ),
+                      const SizedBox(width: AppSpacing.xs),
+                      IconButton.filledTonal(
+                        icon: const Icon(LucideIcons.check, size: 20),
+                        tooltip: l10n.add_player,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(52, 52),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: AppRadius.input,
+                          ),
+                        ),
+                        onPressed: onSubmitGuest,
+                      ),
+                    ],
+                  ),
+                )
+              : SizedBox(
+                  key: const ValueKey('add_guest_button'),
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: onRevealInput,
+                    icon: const Icon(LucideIcons.userPlus, size: 18),
+                    label: Text(l10n.add_player),
+                  ),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FfaRoster extends StatelessWidget {
+  const _FfaRoster({
+    required this.players,
+    required this.onPickPlayers,
+    required this.onRemovePlayer,
+  });
+
+  final List<User> players;
+  final VoidCallback onPickPlayers;
+  final ValueChanged<User> onRemovePlayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = scheme.brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSectionHeader(
+          title: l10n.players,
+          trailing: _CountBadge(count: players.length),
+        ),
+        Material(
+          color: isDark
+              ? scheme.surfaceContainerLow
+              : scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.card,
+            side: BorderSide(
+              color:
+                  scheme.outlineVariant.withValues(alpha: isDark ? 0.45 : 0.65),
+              width: 1,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (players.isEmpty)
+                  Text(
+                    l10n.empty_list(l10n.players),
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  )
+                else
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final user in players)
+                        _RemovablePlayerChip(
+                          user: user,
+                          onRemove: () => onRemovePlayer(user),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: AppSpacing.md),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.tonalIcon(
+                    onPressed: onPickPlayers,
+                    icon: const Icon(LucideIcons.userPlus, size: 18),
+                    label: Text(l10n.add_player),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TeamsRoster extends StatelessWidget {
+  const _TeamsRoster({
+    required this.teamAPlayers,
+    required this.teamBPlayers,
+    required this.onPickTeamA,
+    required this.onPickTeamB,
+    required this.onRemoveTeamAPlayer,
+    required this.onRemoveTeamBPlayer,
+  });
+
+  final List<User> teamAPlayers;
+  final List<User> teamBPlayers;
+  final VoidCallback onPickTeamA;
+  final VoidCallback onPickTeamB;
+  final ValueChanged<User> onRemoveTeamAPlayer;
+  final ValueChanged<User> onRemoveTeamBPlayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSectionHeader(title: l10n.teams),
+        _TeamRosterBlock(
+          teamName: '${l10n.team} A',
+          players: teamAPlayers,
+          onPickPlayers: onPickTeamA,
+          onRemovePlayer: onRemoveTeamAPlayer,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _TeamRosterBlock(
+          teamName: '${l10n.team} B',
+          players: teamBPlayers,
+          onPickPlayers: onPickTeamB,
+          onRemovePlayer: onRemoveTeamBPlayer,
+        ),
+      ],
+    );
+  }
+}
+
+class _TeamRosterBlock extends StatelessWidget {
+  const _TeamRosterBlock({
+    required this.teamName,
+    required this.players,
+    required this.onPickPlayers,
+    required this.onRemovePlayer,
+  });
+
+  final String teamName;
+  final List<User> players;
+  final VoidCallback onPickPlayers;
+  final ValueChanged<User> onRemovePlayer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isDark = scheme.brightness == Brightness.dark;
+
+    return Material(
+      color:
+          isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.card,
+        side: BorderSide(
+          color: scheme.outlineVariant.withValues(alpha: isDark ? 0.45 : 0.65),
+          width: 1,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    teamName,
+                    style: textTheme.titleMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                _CountBadge(count: players.length),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (players.isEmpty)
+              Text(
+                l10n.empty_list(teamName),
+                style: textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              )
+            else
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  for (final user in players)
+                    _RemovablePlayerChip(
+                      user: user,
+                      onRemove: () => onRemovePlayer(user),
+                    ),
+                ],
+              ),
+            const SizedBox(height: AppSpacing.md),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.tonalIcon(
+                onPressed: onPickPlayers,
+                icon: const Icon(LucideIcons.userPlus, size: 18),
+                label: Text(l10n.add_player),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RemovablePlayerChip extends StatelessWidget {
+  const _RemovablePlayerChip({
+    required this.user,
+    required this.onRemove,
+  });
+
+  final User user;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return InputChip(
+      avatar: AppAvatar(
+        initial: user.initial,
+        seedText: user.name,
+        size: 24,
+        isHighlighted: user.isOwner,
+      ),
+      label: Text(
+        user.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      deleteIcon: const Icon(LucideIcons.x, size: 16),
+      onDeleted: onRemove,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+    );
+  }
+}
+
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xs + 2,
+        vertical: 2,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: AppRadius.chip,
+      ),
+      child: Text(
+        '$count',
+        style: textTheme.labelSmall
+            ?.copyWith(color: scheme.onSurfaceVariant)
+            .tabular,
+      ),
+    );
+  }
+}
+
+class _QuickRulesSection extends StatelessWidget {
+  const _QuickRulesSection({required this.fallbackGame});
+
+  final Game fallbackGame;
+
+  Future<void> _editTrucoScore(
+    BuildContext context,
+    GameController gameController,
+    TrucoGame trucoGame,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final choice = await showAppChoiceSheet<TrucoScore>(
+      context: context,
+      title: l10n.target_score,
+      items: AppConstants.trucoPossibleScores,
+      selected: trucoGame.scoreInfo,
+    );
+    if (choice != null) {
+      await gameController.updateScoreInfo(choice);
+    }
+  }
+
+  Future<void> _editNormalTargetScore(
+    BuildContext context,
+    GameController gameController,
+    Game game,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final raw = await showAppInputSheet(
+      context: context,
+      title: l10n.target_score,
+      initialValue: game.targetScore.toString(),
+      isNumber: true,
+    );
+    if (raw == null) return;
+    final parsed = int.tryParse(raw.trim());
+    if (parsed != null && parsed > 0) {
+      await gameController.updateTargetScore(parsed);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Consumer<GameController>(
+      builder: (context, gameController, _) {
+        final game = gameController.selectedGame ?? fallbackGame;
+        final isTruco = game is TrucoGame;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppSectionHeader(title: l10n.rules),
+            AppSurfaceGroup(
+              children: [
+                AppSettingsRow(
+                  icon: LucideIcons.flag,
+                  title: l10n.target_score,
+                  value: isTruco
+                      ? game.scoreInfo.toString()
+                      : game.targetScore.toString(),
+                  onTap: () {
+                    if (isTruco) {
+                      _editTrucoScore(context, gameController, game);
+                    } else {
+                      _editNormalTargetScore(context, gameController, game);
+                    }
+                  },
+                ),
+                if (!isTruco) ...[
+                  AppSwitchRow(
+                    icon: LucideIcons.trophy,
+                    title: l10n.target_score_wins,
+                    value: game.targetScoreWins,
+                    onChanged: (val) =>
+                        gameController.updateTargetScoreWins(val),
+                  ),
+                  AppSettingsRow(
+                    icon: LucideIcons.slidersHorizontal,
+                    title: l10n.customize_game,
+                    onTap: () => Navigator.pushNamed(
+                      context,
+                      GameSettings.routeName,
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-          ),
-          for (int i = 0; i < state._quickGuestNames.length; i++)
-            Card(
-              margin: const EdgeInsets.only(bottom: 8.0),
-              child: ListTile(
-                dense: true,
-                leading: CircleAvatar(
-                  radius: 16,
-                  backgroundColor:
-                      Theme.of(context).colorScheme.secondaryContainer,
-                  child: Text(
-                    state._quickGuestNames[i][0].toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                ),
-                title: Text(state._quickGuestNames[i]),
-                trailing: IconButton(
-                  icon: const Icon(LineIcons.times, size: 18),
-                  onPressed: () => state.handleRemoveQuickGuestAt(i),
-                ),
-              ),
-            ),
-          const SizedBox(height: 4),
-          if (!state._isAddingQuickPlayer)
-            OutlinedButton.icon(
-              icon: const Icon(LineIcons.plus),
-              label: Text(l10n.add_player),
-              onPressed: state.handleStartAddingQuickPlayer,
-            )
-          else
-            TextField(
-              key: state._quickAddKey,
-              controller: state._quickAddController,
-              focusNode: state._quickAddFocusNode,
-              autofocus: true,
-              scrollPadding: const EdgeInsets.all(16.0),
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              onEditingComplete: () {},
-              onSubmitted: state.handleSubmitQuickPlayer,
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                hintText: l10n.quick_player_name_hint,
-                prefixIcon: const Icon(LineIcons.userPlus),
-                suffixIcon: IconButton(
-                  icon: const Icon(LineIcons.check),
-                  onPressed: state.handleSubmitQuickPlayer,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.0),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
+}
 
-  Widget _buildFFASection(BuildContext context) {
-    var playersStr = AppLocalizations.of(context)!.players;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildListHeader(playersStr, state.handleAddPlayerBtnToFFA, context),
-          _buildListBody(
-              state.ffaList,
-              AppLocalizations.of(context)!.empty_list(playersStr),
-              state.handleRemovePlayerFromFFA,
-              context)
-        ],
-      ),
-    );
-  }
+class _StickyStartBar extends StatelessWidget {
+  const _StickyStartBar({
+    required this.isStarting,
+    required this.onStart,
+  });
 
-  Widget _buildTeamASection(BuildContext context) {
-    var teamAName = AppLocalizations.of(context)!.team + " A";
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildListHeader(teamAName, state.handleAddPlayerBtnToTeamA, context),
-          _buildListBody(
-              state.playersTeamA,
-              AppLocalizations.of(context)!.empty_list(teamAName),
-              state.handleRemovePlayerFromTeamA,
-              context)
-        ],
-      ),
-    );
-  }
+  final bool isStarting;
+  final VoidCallback onStart;
 
-  Widget _buildTeamBSection(BuildContext context) {
-    var teamBName = AppLocalizations.of(context)!.team + " B";
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildListHeader(teamBName, state.handleAddPlayerBtnToTeamB, context),
-          _buildListBody(
-              state.playersTeamB,
-              AppLocalizations.of(context)!.empty_list(teamBName),
-              state.handleRemovePlayerFromTeamB,
-              context)
-        ],
-      ),
-    );
-  }
-
-  Widget _buldTeamsSection(BuildContext context) {
-    return Column(
-      children: [_buildTeamASection(context), _buildTeamBSection(context)],
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    switch (state._mode) {
-      case _MatchMode.quick:
-        return _buildQuickSection(context);
-      case _MatchMode.ffa:
-        return _buildFFASection(context);
-      case _MatchMode.teams:
-        return _buldTeamsSection(context);
-    }
-  }
-
-  Widget _buildModeSelector(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<_MatchMode>(
-        segments: [
-          ButtonSegment<_MatchMode>(
-            value: _MatchMode.quick,
-            label: Text(l10n.quick_match),
-            icon: const Icon(Icons.bolt),
-          ),
-          ButtonSegment<_MatchMode>(
-            value: _MatchMode.ffa,
-            label: Text(l10n.ffa),
-          ),
-          ButtonSegment<_MatchMode>(
-            value: _MatchMode.teams,
-            label: Text(l10n.teams),
-          ),
-        ],
-        selected: {state._mode},
-        onSelectionChanged: (selection) =>
-            state.handleModeChanged(selection.first),
-      ),
-    );
-  }
+    final scheme = Theme.of(context).colorScheme;
 
-  Widget _buildStartButton(BuildContext context) {
-    return Container(
-      width: double.infinity,
+    return DecoratedBox(
       decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.secondary,
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(60.0),
-              topRight: Radius.circular(60.0)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.6),
-              spreadRadius: 3,
-              blurRadius: 10,
-              offset: const Offset(0, -1), // changes position of shadow
-            ),
-          ]),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(60.0),
-              topRight: Radius.circular(60.0)),
-          onTap: state.handleStartBtn,
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: 50,
-              child: Center(
-                child: Text(
-                  AppLocalizations.of(context)!.start,
-                  style: TextStyle(
-                      fontSize: 20,
-                      color: Theme.of(context).colorScheme.primaryContainer),
+        color: scheme.surface,
+        border: Border(
+          top: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.4),
+            width: 1,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Align(
+          heightFactor: 1,
+          alignment: Alignment.center,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: isStarting ? null : onStart,
+                  icon: isStarting
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: scheme.onSurface.withValues(alpha: 0.38),
+                          ),
+                        )
+                      : const Icon(LucideIcons.play, size: 18),
+                  label: Text(l10n.start),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: BackHeader(title: AppLocalizations.of(context)!.new_match),
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              controller: state._scrollController,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.only(bottom: 16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  _buildSettingsList(context),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 8.0),
-                    child: _buildModeSelector(context),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: _buildBody(context),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          _buildStartButton(context),
-        ],
       ),
     );
   }

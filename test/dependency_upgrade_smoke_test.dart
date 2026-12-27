@@ -6,6 +6,7 @@ import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/pages/board_page.dart';
 import 'package:anotador/pages/onboarding/onboarding_page.dart';
 import 'package:anotador/pages/settings_page.dart';
+import 'package:anotador/themes/app_theme.dart';
 import 'package:anotador/utils/app_data.dart';
 import 'package:anotador/utils/audio_helper.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -14,9 +15,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:introduction_screen/introduction_screen.dart';
 import 'package:provider/provider.dart';
-import 'package:settings_ui/settings_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final class _FakePlatformFile extends PlatformFile {
@@ -64,30 +63,30 @@ void main() {
   });
 
   group('BoardPage (fl_chart 1.3.2) smoke tests', () {
-    testWidgets('renders LineChart and BarChart with axis labels and tooltips',
+    testWidgets('renders LineChart and BarChart with M3 theme tokens',
         (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(body: BoardPage()),
+        MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: const Scaffold(body: BoardPage()),
         ),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(LineChart), findsOneWidget);
-      expect(find.byType(BarChart), findsOneWidget);
-      expect(find.text('Won/Lost trends'), findsOneWidget);
-      expect(find.text('Results by opponent'), findsOneWidget);
-      expect(find.text('SEPT'), findsOneWidget);
-      expect(find.text('OCT'), findsOneWidget);
-      expect(find.text('DEC'), findsOneWidget);
-      expect(find.text('Bar'), findsOneWidget);
-      expect(find.text('1K'), findsOneWidget);
+      expect(find.text('History'), findsOneWidget);
+      expect(find.text('Jan'), findsOneWidget);
 
-      const page = BoardPage();
-      final lineTooltipColor = page.lineTouchData1.touchTooltipData
-          .getTooltipColor(LineBarSpot(
-              page.lineBarsData1.first, 0, const FlSpot(1, 1)));
-      expect(lineTooltipColor, Colors.blueGrey.withValues(alpha: 0.8));
+      await tester.scrollUntilVisible(find.byType(BarChart), 200);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(BarChart), findsOneWidget);
+      expect(find.text('Games'), findsOneWidget);
+      expect(find.text('G1'), findsOneWidget);
     });
   });
 
@@ -148,7 +147,8 @@ void main() {
           .setMockMethodCallHandler(pathProviderChannel, null);
     });
 
-    test('constructs AudioHelper, loads audio asset, configures AudioContext, and disposes',
+    test(
+        'constructs AudioHelper, loads audio asset, configures AudioContext, and disposes',
         () async {
       final helper = AudioHelper();
       expect(helper.ap, isA<AudioPlayer>());
@@ -167,27 +167,38 @@ void main() {
     });
   });
 
-  group('OnBoardingPage (introduction_screen 5.0.1) smoke tests', () {
-    testWidgets('renders IntroductionScreen cleanly', (tester) async {
+  group('OnBoardingPage (2026 M3 native PageView) smoke tests', () {
+    testWidgets('renders welcome step and navigates to display name step',
+        (tester) async {
       await tester.pumpWidget(
         ChangeNotifierProvider<OwnerController>(
           create: (_) => OwnerController(),
-          child: const MaterialApp(
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('en'),
-            home: OnBoardingPage(),
+            locale: const Locale('en'),
+            home: const OnBoardingPage(),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(IntroductionScreen), findsOneWidget);
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.text('Welcome to the Scoreboard App!'), findsOneWidget);
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TextFormField), findsOneWidget);
+      expect(find.text('Display name'), findsAtLeastNWidgets(1));
+      expect(find.text('Done'), findsOneWidget);
     });
   });
 
-  group('SettingsScreen (settings_ui 4.0.2) smoke tests', () {
-    testWidgets('renders SettingsList cleanly', (tester) async {
+  group('SettingsScreen (2026 M3 grouped settings) smoke tests', () {
+    testWidgets('renders theme switcher, language, backup, and restore rows',
+        (tester) async {
       await tester.pumpWidget(
         MultiProvider(
           providers: [
@@ -198,17 +209,23 @@ void main() {
               create: (_) => ThemeController(),
             ),
           ],
-          child: const MaterialApp(
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            locale: Locale('en'),
-            home: SettingsScreen(),
+            locale: const Locale('en'),
+            home: const SettingsScreen(),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(SettingsList), findsOneWidget);
+      expect(find.text('Settings'), findsAtLeastNWidgets(1));
+      expect(find.byType(SegmentedButton<bool>), findsOneWidget);
+      expect(find.text('Language'), findsOneWidget);
+      expect(find.text('Data backup'), findsOneWidget);
+      expect(find.text('Data restore'), findsOneWidget);
     });
   });
 }
