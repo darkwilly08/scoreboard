@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 class AudioHelper {
   final ap = AudioPlayer();
 
-  static const AudioContext _audioContext = AudioContext(
+  static final AudioContext _audioContext = AudioContext(
     android: AudioContextAndroid(audioFocus: AndroidAudioFocus.gainTransientMayDuck)
   );
 
