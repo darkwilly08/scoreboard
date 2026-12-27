@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  schedule:
+    # Weekly check for Flutter stable SDK drift (Mondays at 09:00 UTC)
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build, Analyze & Test
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Read pinned Flutter version from .fvm/fvm_config.json
+        id: fvm
+        run: |
+          FLUTTER_VERSION=$(jq -r '.flutterSdkVersion' .fvm/fvm_config.json)
+          if [ -z "$FLUTTER_VERSION" ] || [ "$FLUTTER_VERSION" = "null" ]; then
+            echo "::error::Failed to read flutterSdkVersion from .fvm/fvm_config.json"
+            exit 1
+          fi
+          echo "version=$FLUTTER_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Flutter (${{ steps.fvm.outputs.version }})
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run unit and widget tests
+        run: flutter test
+
+  flutter-sdk-drift:
+    name: Check Flutter Stable SDK Drift
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compare pinned Flutter version against stable release feed
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import sys
+          import urllib.request
+
+          MANIFEST_URL = (
+              "https://storage.googleapis.com/flutter_infra_release/releases/"
+              "releases_linux.json"
+          )
+
+          def parse_version(version_str: str) -> tuple[int, ...]:
+              return tuple(int(part) for part in version_str.strip().split("."))
+
+          with open(".fvm/fvm_config.json", "r", encoding="utf-8") as f:
+              fvm_config = json.load(f)
+
+          pinned = fvm_config.get("flutterSdkVersion")
+          if not pinned:
+              print("::error::flutterSdkVersion is missing in .fvm/fvm_config.json")
+              sys.exit(1)
+
+          with urllib.request.urlopen(MANIFEST_URL, timeout=30) as resp:
+              manifest = json.load(resp)
+
+          stable_hash = manifest["current_release"]["stable"]
+          stable_release = next(
+              (
+                  r
+                  for r in manifest["releases"]
+                  if r.get("hash") == stable_hash and r.get("channel") == "stable"
+              ),
+              None,
+          )
+          if not stable_release:
+              print("::error::Could not locate current stable release in manifest")
+              sys.exit(1)
+
+          latest = stable_release["version"]
+          release_date = stable_release.get("release_date", "unknown")
+
+          pinned_tuple = parse_version(pinned)
+          latest_tuple = parse_version(latest)
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if pinned_tuple < latest_tuple:
+              msg = (
+                  f"Flutter SDK pin ({pinned}) is behind the latest stable release "
+                  f"({latest}, released {release_date})."
+              )
+              print(f"::warning::{msg}")
+              if summary_path:
+                  with open(summary_path, "a", encoding="utf-8") as s:
+                      s.write("## Flutter SDK Drift Detected\n\n")
+                      s.write(f"- **Pinned version (`.fvm/fvm_config.json`)**: `{pinned}`\n")
+                      s.write(f"- **Latest stable release**: `{latest}` (released `{release_date}`)\n")
+              sys.exit(1)
+
+          print(f"Flutter SDK pin ({pinned}) is up to date with latest stable ({latest}).")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as s:
+                  s.write("## Flutter SDK Check Passed\n\n")
+                  s.write(f"- **Pinned version (`.fvm/fvm_config.json`)**: `{pinned}`\n")
+                  s.write(f"- **Latest stable release**: `{latest}` (released `{release_date}`)\n")
+          EOF
