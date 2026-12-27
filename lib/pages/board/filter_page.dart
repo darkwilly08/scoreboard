@@ -179,7 +179,7 @@ class _FilterPagePhoneView extends WidgetView<FilterPage, _FilterPageState> {
                     color: Theme.of(state.context)
                         .colorScheme
                         .secondary
-                        .withOpacity(0.7),
+                        .withValues(alpha: 0.7),
                     fontSize: 18.0,
                   ),
                 ),
@@ -204,7 +204,7 @@ class _FilterPagePhoneView extends WidgetView<FilterPage, _FilterPageState> {
                     color: Theme.of(state.context)
                         .colorScheme
                         .secondary
-                        .withOpacity(0.7),
+                        .withValues(alpha: 0.7),
                     fontSize: 18.0,
                   ),
                 ),

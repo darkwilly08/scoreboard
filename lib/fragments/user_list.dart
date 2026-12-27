@@ -64,7 +64,7 @@ class _PlayerTileState extends State<PlayerTile> {
               widget.user.initial,
               style: TextStyle(
                 fontSize: 20,
-                color: Theme.of(context).colorScheme.background,
+                color: Theme.of(context).colorScheme.surface,
               ),
             ),
           ),

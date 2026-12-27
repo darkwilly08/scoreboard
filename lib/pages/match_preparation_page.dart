@@ -306,7 +306,7 @@ class _MatchPreparationPhoneView
       children: [
         Text(
           title,
-          style: Theme.of(context).textTheme.headline6,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         const Spacer(),
         CustomFloatingActionButton(
@@ -431,7 +431,7 @@ class _MatchPreparationPhoneView
                         topRight: Radius.circular(60.0)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.grey.withOpacity(0.6),
+                        color: Colors.grey.withValues(alpha: 0.6),
                         spreadRadius: 3,
                         blurRadius: 10,
                         offset:

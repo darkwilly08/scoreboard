@@ -63,17 +63,19 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
         ),
       );
 
-  Future<bool> _onWillPop() async {
-    bool? isConfirmed = await handleBackClicked();
-    if (isConfirmed != null && isConfirmed) {
-      return true;
+  Future<void> _onPopInvokedWithResult(bool didPop, Object? result) async {
+    if (didPop) {
+      return;
     }
-    return false;
+    bool? isConfirmed = await handleBackClicked();
+    if (isConfirmed == true && mounted) {
+      Navigator.pop(context);
+    }
   }
 
   Future<void> handleBackArrow() async {
     bool? isConfirmed = await handleBackClicked();
-    if (isConfirmed != null && isConfirmed) {
+    if (isConfirmed == true && mounted) {
       Navigator.pop(context);
     }
   }
@@ -167,7 +169,7 @@ class _GameMatchView
         "${team.name} won the match!",
         style: Theme.of(context)
             .textTheme
-            .headline5!
+            .headlineSmall!
             .copyWith(color: Colors.black),
       ),
       leading: const CircleAvatar(
@@ -201,7 +203,9 @@ class _GameMatchView
   Widget build(BuildContext context) {
     state.widthPlayerBoard = MediaQuery.of(context).size.width /
         state._matchController.match!.teams!.length;
-    return WillPopScope(
+    return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: state._onPopInvokedWithResult,
         child: Scaffold(
             appBar: BackHeader(
               title: state._matchController.match!.game.name,
@@ -234,7 +238,6 @@ class _GameMatchView
                     selector: (_, matchController) =>
                         matchController.match?.id),
               ],
-            )),
-        onWillPop: state._onWillPop);
+            )));
   }
 }

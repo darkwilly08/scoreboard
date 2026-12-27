@@ -165,8 +165,8 @@ class _TeamBoardState extends State<TeamBoard> {
                               ? Theme.of(context)
                                   .colorScheme
                                   .secondary
-                                  .withOpacity(0.4)
-                              : Colors.red.withOpacity(0.4),
+                                  .withValues(alpha: 0.4)
+                              : Colors.red.withValues(alpha: 0.4),
                           fontWeight: FontWeight.w400,
                           fontSize: 13),
                     ),
