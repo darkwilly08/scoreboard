@@ -1,0 +1,733 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es')
+  ];
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoreboard'**
+  String get title;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface'**
+  String get interface;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @es.
+  ///
+  /// In en, this message translates to:
+  /// **'Spanish'**
+  String get es;
+
+  /// No description provided for @en.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get en;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @light_theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light_theme;
+
+  /// No description provided for @dark_theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark_theme;
+
+  /// No description provided for @languageSelector.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the language'**
+  String get languageSelector;
+
+  /// No description provided for @players.
+  ///
+  /// In en, this message translates to:
+  /// **'Players'**
+  String get players;
+
+  /// No description provided for @add_player.
+  ///
+  /// In en, this message translates to:
+  /// **'Add player'**
+  String get add_player;
+
+  /// No description provided for @input_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get input_name;
+
+  /// No description provided for @input_initial.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial'**
+  String get input_initial;
+
+  /// No description provided for @favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favorite;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @error_field_mandatory.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is mandatory'**
+  String get error_field_mandatory;
+
+  /// No description provided for @edit_player.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit player'**
+  String get edit_player;
+
+  /// No description provided for @no_selected_players.
+  ///
+  /// In en, this message translates to:
+  /// **'No selected players'**
+  String get no_selected_players;
+
+  /// No description provided for @no_players_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait! You need to add players or teams before starting the match.'**
+  String get no_players_description;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get back;
+
+  /// No description provided for @page_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get page_not_found;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon...'**
+  String get comingSoon;
+
+  /// No description provided for @player_added_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was added successfuly!'**
+  String player_added_success(String name);
+
+  /// No description provided for @player_edited_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was edited successfuly!'**
+  String player_edited_success(String name);
+
+  /// No description provided for @player_removed_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String player_removed_success(String name);
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @teams.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get teams;
+
+  /// No description provided for @team.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get team;
+
+  /// No description provided for @ffa.
+  ///
+  /// In en, this message translates to:
+  /// **'FFA'**
+  String get ffa;
+
+  /// No description provided for @new_match.
+  ///
+  /// In en, this message translates to:
+  /// **'New match'**
+  String get new_match;
+
+  /// No description provided for @empty_list.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} list is empty'**
+  String empty_list(String name);
+
+  /// No description provided for @match_in_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s a match in progress'**
+  String get match_in_progress;
+
+  /// No description provided for @continue_match_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to continue the ongoing match?'**
+  String get continue_match_question;
+
+  /// No description provided for @are_you_sure.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure?'**
+  String get are_you_sure;
+
+  /// No description provided for @match_available_later.
+  ///
+  /// In en, this message translates to:
+  /// **'The match will be available to continue it later'**
+  String get match_available_later;
+
+  /// No description provided for @games.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get games;
+
+  /// No description provided for @stats.
+  ///
+  /// In en, this message translates to:
+  /// **'Stats'**
+  String get stats;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rules;
+
+  /// No description provided for @basic.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic'**
+  String get basic;
+
+  /// No description provided for @target_score_wins.
+  ///
+  /// In en, this message translates to:
+  /// **'Target score wins'**
+  String get target_score_wins;
+
+  /// No description provided for @customize_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize game'**
+  String get customize_game;
+
+  /// No description provided for @game_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Game name'**
+  String get game_name;
+
+  /// No description provided for @scoreboard_type.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoreboard type'**
+  String get scoreboard_type;
+
+  /// No description provided for @is_negative_allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allows negative scores'**
+  String get is_negative_allowed;
+
+  /// No description provided for @target_score.
+  ///
+  /// In en, this message translates to:
+  /// **'Target score'**
+  String get target_score;
+
+  /// No description provided for @more_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'More rules'**
+  String get more_settings;
+
+  /// No description provided for @bad_plus_good.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad + Good'**
+  String get bad_plus_good;
+
+  /// No description provided for @restart_match.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart match'**
+  String get restart_match;
+
+  /// No description provided for @exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get exit;
+
+  /// No description provided for @add_team.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Team'**
+  String get add_team;
+
+  /// No description provided for @onboarding_welcome_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to the Scoreboard App!'**
+  String get onboarding_welcome_title;
+
+  /// No description provided for @onboarding_welcome_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Here you can keep score of popular card and dice games and also create your own'**
+  String get onboarding_welcome_description;
+
+  /// No description provided for @onboarding_letsgo_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s get started!'**
+  String get onboarding_letsgo_title;
+
+  /// No description provided for @onboarding_letsgo_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down your name and start keeping track of your wins!'**
+  String get onboarding_letsgo_description;
+
+  /// No description provided for @onboarding_quote.
+  ///
+  /// In en, this message translates to:
+  /// **'While playing Uno remember: Safety first'**
+  String get onboarding_quote;
+
+  /// No description provided for @onboarding_missing_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tell us your name'**
+  String get onboarding_missing_name;
+
+  /// No description provided for @display_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get display_name;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @new_game.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get new_game;
+
+  /// No description provided for @max.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get max;
+
+  /// No description provided for @min.
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get min;
+
+  /// No description provided for @step.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get step;
+
+  /// No description provided for @np_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Popup - number picker'**
+  String get np_title;
+
+  /// No description provided for @np_max_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Max value'**
+  String get np_max_title;
+
+  /// No description provided for @np_max_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The highest score on the selector. You can still type in higher values manually.'**
+  String get np_max_description;
+
+  /// No description provided for @np_min_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Min value'**
+  String get np_min_title;
+
+  /// No description provided for @np_min_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The lowest score on the selector. You can still type in lower values manually.'**
+  String get np_min_description;
+
+  /// No description provided for @np_step_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Step value'**
+  String get np_step_title;
+
+  /// No description provided for @np_step_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution of the selector. With a step of 10, the options would be 0, 10, 20, 30 and so on.'**
+  String get np_step_description;
+
+  /// No description provided for @np_max_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Number picker max value must be lower or equal to target score ({targetScore})'**
+  String np_max_error(int targetScore);
+
+  /// No description provided for @np_min_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Number picker min value must be lower than number picker max value ({npMaxVal})'**
+  String np_min_error(int npMaxVal);
+
+  /// No description provided for @np_step_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Number picker step value must be greater than 0'**
+  String get np_step_error;
+
+  /// No description provided for @game_name_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add a game title to continue!'**
+  String get game_name_missing;
+
+  /// No description provided for @table_header_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get table_header_game;
+
+  /// No description provided for @table_header_my_team.
+  ///
+  /// In en, this message translates to:
+  /// **'My Team'**
+  String get table_header_my_team;
+
+  /// No description provided for @table_header_opponent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opponents'**
+  String get table_header_opponent;
+
+  /// No description provided for @table_header_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get table_header_date;
+
+  /// No description provided for @table_header_score.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get table_header_score;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Data backup'**
+  String get backup;
+
+  /// No description provided for @manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get manual;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Data restore'**
+  String get restore;
+
+  /// No description provided for @pick_backup_file.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick backup file'**
+  String get pick_backup_file;
+
+  /// No description provided for @backup_options_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup options'**
+  String get backup_options_title;
+
+  /// No description provided for @local_backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual backup'**
+  String get local_backup;
+
+  /// No description provided for @google_drive_backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive'**
+  String get google_drive_backup;
+
+  /// No description provided for @backup_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved in Download folder successfully'**
+  String get backup_success;
+
+  /// No description provided for @access_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied'**
+  String get access_denied;
+
+  /// No description provided for @access_denied_description.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to grant file access permission in order to download the backup file. Please open the app settings and grant the permission.'**
+  String get access_denied_description;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @restore_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Data restored successfully'**
+  String get restore_success;
+
+  /// No description provided for @reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get reload;
+
+  /// No description provided for @restore_error_invalid_file.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is not valid. Please select a valid backup file with the .db extension'**
+  String get restore_error_invalid_file;
+
+  /// No description provided for @restore_error_general.
+  ///
+  /// In en, this message translates to:
+  /// **'Error restoring backup'**
+  String get restore_error_general;
+
+  /// No description provided for @restore_success_message.
+  ///
+  /// In en, this message translates to:
+  /// **'We need to reload the app to apply the changes'**
+  String get restore_success_message;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
+}

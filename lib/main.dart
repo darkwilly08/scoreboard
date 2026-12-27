@@ -19,7 +19,7 @@ import 'package:anotador/splashes/landing.dart';
 import 'package:anotador/utils/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:anotador/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
