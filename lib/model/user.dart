@@ -1,5 +1,4 @@
 import 'package:anotador/repositories/tables.dart';
-import 'package:flutter/material.dart';
 
 class User {
   int? id;
@@ -50,5 +49,5 @@ class User {
   }
 
   @override
-  int get hashCode => hashValues(id, name);
+  int get hashCode => Object.hash(id, name);
 }

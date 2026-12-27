@@ -16,15 +16,16 @@ class SingleChoiceDialog<T> {
       content: SingleChildScrollView(
         child: SizedBox(
           width: MediaQuery.of(context).size.width,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: items
-                .map((item) => RadioListTile<T>(
-                    title: Text(item.toString()),
-                    value: item,
-                    groupValue: selected,
-                    onChanged: (value) => Navigator.pop(context, value)))
-                .toList(),
+          child: RadioGroup<T>(
+            groupValue: selected,
+            onChanged: (value) => Navigator.pop(context, value),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: items
+                  .map((item) => RadioListTile<T>(
+                      title: Text(item.toString()), value: item))
+                  .toList(),
+            ),
           ),
         ),
       ),

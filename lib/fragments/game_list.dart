@@ -64,7 +64,7 @@ class _GamesPhoneView extends WidgetView<GameListScreen, _GameScreenState> {
             children: [
               Text(
                 game.won.toString(),
-                style: Theme.of(state.context).textTheme.subtitle2,
+                style: Theme.of(state.context).textTheme.titleSmall,
               ),
               const SizedBox(
                 width: 5,
@@ -78,7 +78,7 @@ class _GamesPhoneView extends WidgetView<GameListScreen, _GameScreenState> {
               ),
               Text(
                 game.lost.toString(),
-                style: Theme.of(state.context).textTheme.subtitle2,
+                style: Theme.of(state.context).textTheme.titleSmall,
               ),
               const SizedBox(
                 width: 5,

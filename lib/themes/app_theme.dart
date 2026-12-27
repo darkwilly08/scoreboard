@@ -19,12 +19,62 @@ class AppTheme {
       titleTextStyle: TextStyle(color: lightFontColor),
       iconTheme: IconThemeData(color: lightFontColor),
     ),
-    backgroundColor: lightBackgroundColor,
     scaffoldBackgroundColor: lightBackgroundColor,
     canvasColor: lightSurfaceColor,
     cardColor: lightSurfaceColor,
-    dialogBackgroundColor: lightSurfaceColor,
-    toggleableActiveColor: lightSecondaryColor,
+    dialogTheme: const DialogThemeData(
+      backgroundColor: lightSurfaceColor,
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith<Color?>(
+        (Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
+            return null;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return lightSecondaryColor;
+          }
+          return null;
+        },
+      ),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith<Color?>(
+        (Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
+            return null;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return lightSecondaryColor;
+          }
+          return null;
+        },
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith<Color?>(
+        (Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
+            return null;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return lightSecondaryColor;
+          }
+          return null;
+        },
+      ),
+      trackColor: WidgetStateProperty.resolveWith<Color?>(
+        (Set<WidgetState> states) {
+          if (states.contains(WidgetState.disabled)) {
+            return null;
+          }
+          if (states.contains(WidgetState.selected)) {
+            return lightSecondaryColor;
+          }
+          return null;
+        },
+      ),
+    ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       foregroundColor: lightBackgroundColor,
     ),
@@ -45,11 +95,12 @@ class AppTheme {
   );
 
   static final ThemeData darkTheme = ThemeData.dark().copyWith(
-    backgroundColor: backgroundColor,
     scaffoldBackgroundColor: backgroundColor,
     canvasColor: surfaceColor,
     cardColor: surfaceColor,
-    dialogBackgroundColor: surfaceColor,
+    dialogTheme: const DialogThemeData(
+      backgroundColor: surfaceColor,
+    ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       foregroundColor: backgroundColor,
     ),
