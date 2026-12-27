@@ -380,4 +380,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no_search_results => 'No players found';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get delete_game => 'Delete game';
+
+  @override
+  String delete_game_message(String name) {
+    return 'Remove \"$name\" from your games list? Past match history will be kept.';
+  }
+
+  @override
+  String game_deleted_success(String name) {
+    return '$name deleted';
+  }
 }

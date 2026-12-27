@@ -14,6 +14,7 @@ class Game {
   int? npMinVal;
   int? npMaxVal;
   int? npStep;
+  bool isDeleted;
 
   static Game createCopy(Game game) {
     return Game(
@@ -34,7 +35,8 @@ class Game {
       required this.isNegativeAllowed,
       this.npMaxVal,
       this.npMinVal,
-      this.npStep}) {
+      this.npStep,
+      this.isDeleted = false}) {
     type = GameType(GameType.NORMAL);
   }
 
@@ -49,6 +51,7 @@ class Game {
       '${Tables.game}_np_min_val': npMinVal,
       '${Tables.game}_np_max_val': npMaxVal,
       '${Tables.game}_np_step': npStep,
+      '${Tables.game}_is_deleted': isDeleted ? 1 : 0,
     };
   }
 
@@ -64,7 +67,8 @@ class Game {
             isNegativeAllowed: json['${Tables.game}_is_negative_allowed'] > 0,
             npMinVal: json['${Tables.game}_np_min_val'],
             npMaxVal: json['${Tables.game}_np_max_val'],
-            npStep: json['${Tables.game}_np_step']);
+            npStep: json['${Tables.game}_np_step'],
+            isDeleted: (json['${Tables.game}_is_deleted'] ?? 0) > 0);
       case GameType.TRUCO:
         return TrucoGame.fromJson(json);
       default:

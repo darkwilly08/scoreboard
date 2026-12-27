@@ -11,13 +11,15 @@ class TrucoGame extends Game {
       required String name,
       required int targetScore,
       required bool targetScoreWins,
-      required this.twoHalves})
+      required this.twoHalves,
+      bool isDeleted = false})
       : super(
             id: id,
             name: name,
             targetScore: targetScore,
             targetScoreWins: targetScoreWins,
-            isNegativeAllowed: false) {
+            isNegativeAllowed: false,
+            isDeleted: isDeleted) {
     type = GameType(GameType.TRUCO);
   }
 
@@ -39,6 +41,7 @@ class TrucoGame extends Game {
         name: json['${Tables.game}_name'],
         targetScore: json['${Tables.game}_target_score'],
         targetScoreWins: json['${Tables.game}_target_score_wins'] > 0,
-        twoHalves: json['${Tables.game}_two_halves'] > 0);
+        twoHalves: json['${Tables.game}_two_halves'] > 0,
+        isDeleted: (json['${Tables.game}_is_deleted'] ?? 0) > 0);
   }
 }

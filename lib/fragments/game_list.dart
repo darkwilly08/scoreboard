@@ -6,6 +6,7 @@ import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/model/game.dart';
 import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/routes/routes.dart';
+import 'package:anotador/widgets/snackbars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -64,6 +65,24 @@ class _GameListScreenState extends State<GameListScreen> {
     if (controller.games != null) {
       await controller.refreshStats();
     }
+  }
+
+  Future<void> _confirmDeleteGame(Game game) async {
+    HapticFeedback.mediumImpact();
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: l10n.delete_game,
+      message: l10n.delete_game_message(game.name),
+      confirmLabel: l10n.delete,
+      cancelLabel: l10n.cancel,
+      isDestructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+
+    await context.read<GameController>().deleteGame(game);
+    if (!mounted) return;
+    showSuccessSnackBar(context, l10n.game_deleted_success(game.name));
   }
 
   @override
@@ -179,6 +198,7 @@ class _GameListScreenState extends State<GameListScreen> {
                               child: _GameCard(
                                 game: game,
                                 onTap: () => _openMatchPreparation(game),
+                                onLongPress: () => _confirmDeleteGame(game),
                               ),
                             );
                           },
@@ -278,10 +298,12 @@ class _GameCard extends StatelessWidget {
   const _GameCard({
     required this.game,
     required this.onTap,
+    required this.onLongPress,
   });
 
   final Game game;
   final VoidCallback onTap;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -304,6 +326,7 @@ class _GameCard extends StatelessWidget {
 
     return AppPressable(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: AppRadius.card,
       color:
           isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
