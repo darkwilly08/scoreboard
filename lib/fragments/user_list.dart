@@ -54,9 +54,24 @@ class _PlayerTileState extends State<PlayerTile> {
         child: ListTile(
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
-          title: Text(
-            widget.user.name,
-            style: const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+          title: Text.rich(
+            TextSpan(
+              text: widget.user.name,
+              style:
+                  const TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+              children: widget.user.isOwner
+                  ? [
+                      TextSpan(
+                        text: ' (${AppLocalizations.of(context)!.me_tag})',
+                        style: TextStyle(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.normal,
+                          color: Theme.of(context).colorScheme.secondary,
+                        ),
+                      ),
+                    ]
+                  : null,
+            ),
           ),
           leading: CircleAvatar(
             backgroundColor: Theme.of(context).colorScheme.secondary,
@@ -99,13 +114,19 @@ class UserList extends StatefulWidget {
   final List<User>? preSelectedUsers;
   final void Function(User, bool)? onItemTapped;
   final void Function(User)? onFavoriteIconTapped;
+  final String searchQuery;
+  final bool groupByFavorite;
+  final Widget? emptySearchAction;
 
   const UserList(
       {Key? key,
       this.users,
       this.preSelectedUsers,
       this.onItemTapped,
-      this.onFavoriteIconTapped})
+      this.onFavoriteIconTapped,
+      this.searchQuery = '',
+      this.groupByFavorite = true,
+      this.emptySearchAction})
       : super(key: key);
 
   @override
@@ -122,28 +143,114 @@ class _UserListState extends State<UserList> {
 class _UserListView extends WidgetView<UserList, _UserListState> {
   const _UserListView(state, {Key? key}) : super(state, key: key);
 
-  Widget _buildUserList(BuildContext context) {
-    List<Widget> items = [];
-    var users = widget.users;
-    if (users != null && users.isNotEmpty) {
-      for (var user in users) {
-        items.add(PlayerTile(
-          user: user,
-          onItemTapped: widget.onItemTapped,
-          onFavoriteIconTapped: widget.onFavoriteIconTapped,
-          isTapped:
-              widget.preSelectedUsers?.where((u) => u.id == user.id).isNotEmpty,
-        ));
-      }
+  Widget _buildTile(User user) {
+    return PlayerTile(
+      user: user,
+      onItemTapped: widget.onItemTapped,
+      onFavoriteIconTapped: widget.onFavoriteIconTapped,
+      isTapped:
+          widget.preSelectedUsers?.where((u) => u.id == user.id).isNotEmpty,
+    );
+  }
 
-      return ListView(
-        children: items,
+  Widget _buildSectionHeader(BuildContext context, String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 4.0),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              color: Theme.of(context).colorScheme.secondary,
+              fontWeight: FontWeight.bold,
+            ),
+      ),
+    );
+  }
+
+  Widget _buildUserList(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final users = widget.users;
+    if (users == null || users.isEmpty) {
+      return Center(
+        child: Text(l10n.empty_list(l10n.players)),
       );
     }
 
-    return Center(
-      child: Text(AppLocalizations.of(context)!
-          .empty_list(AppLocalizations.of(context)!.players)),
+    final query = widget.searchQuery.trim().toLowerCase();
+    final filtered = query.isEmpty
+        ? users
+        : users.where((u) => u.name.toLowerCase().contains(query)).toList();
+
+    if (filtered.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.no_search_results),
+            if (widget.emptySearchAction != null) ...[
+              const SizedBox(height: 12),
+              widget.emptySearchAction!,
+            ],
+          ],
+        ),
+      );
+    }
+
+    if (!widget.groupByFavorite) {
+      return ListView(
+        children: [
+          ...filtered.map(_buildTile),
+          if (widget.emptySearchAction != null && query.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+              child: widget.emptySearchAction!,
+            ),
+        ],
+      );
+    }
+
+    final favorites =
+        filtered.where((u) => u.favorite || u.isOwner).toList();
+    final others = filtered.where((u) => !u.favorite && !u.isOwner).toList();
+
+    final List<Widget> items = [];
+
+    if (favorites.isNotEmpty) {
+      items.add(_buildSectionHeader(context, l10n.favorites));
+      items.addAll(favorites.map(_buildTile));
+    }
+
+    if (others.isNotEmpty) {
+      items.add(
+        Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: ValueKey('other_players_${query.isNotEmpty}'),
+            initiallyExpanded: query.isNotEmpty || favorites.isEmpty,
+            tilePadding: const EdgeInsets.symmetric(horizontal: 16.0),
+            title: Text(
+              '${l10n.other_players} (${others.length})',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.secondary,
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            children: others.map(_buildTile).toList(),
+          ),
+        ),
+      );
+    }
+
+    if (widget.emptySearchAction != null && query.isNotEmpty) {
+      items.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: widget.emptySearchAction!,
+        ),
+      );
+    }
+
+    return ListView(
+      children: items,
     );
   }
 

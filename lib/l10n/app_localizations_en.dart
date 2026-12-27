@@ -331,4 +331,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get restore_success_message =>
       'We need to reload the app to apply the changes';
+
+  @override
+  String get quick_match => 'Quick';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get other_players => 'Other players';
+
+  @override
+  String get search_players => 'Search players...';
+
+  @override
+  String get guest_only_this_match => 'Only this match (Guest)';
+
+  @override
+  String get quick_add_player => 'Quick add';
+
+  @override
+  String add_as_guest(String name) {
+    return 'Add \"$name\"...';
+  }
+
+  @override
+  String player_number(int number) {
+    return 'Player $number';
+  }
+
+  @override
+  String get us => 'Us';
+
+  @override
+  String get them => 'Them';
+
+  @override
+  String get me_tag => 'Me';
+
+  @override
+  String get you_tag => 'You';
+
+  @override
+  String get quick_player_name_hint => 'Player name...';
+
+  @override
+  String get number_of_players => 'Number of players';
+
+  @override
+  String get no_search_results => 'No players found';
 }

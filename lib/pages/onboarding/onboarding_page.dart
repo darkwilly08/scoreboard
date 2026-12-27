@@ -182,30 +182,32 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return IntroductionScreen(
-      key: introKey,
-      globalBackgroundColor: Colors.white,
-      globalFooter: _buildGlobalFooter(),
-      pages: [
-        _buildWelcomeView(),
-        _buildLetsGoView(),
-      ],
-      onDone: _onIntroEnd,
-      skipOrBackFlex: 0,
-      nextFlex: 0,
-      safeAreaList: const [false, false, true, true],
-      showBackButton: true,
-      back: const Icon(LineIcons.arrowLeft),
-      next: const Icon(LineIcons.arrowRight),
-      done: Text(
-        AppLocalizations.of(context)!.done,
-        style: const TextStyle(fontWeight: FontWeight.w600),
+    return Scaffold(
+      body: IntroductionScreen(
+        key: introKey,
+        globalBackgroundColor: Colors.white,
+        globalFooter: _buildGlobalFooter(),
+        pages: [
+          _buildWelcomeView(),
+          _buildLetsGoView(),
+        ],
+        onDone: _onIntroEnd,
+        skipOrBackFlex: 0,
+        nextFlex: 0,
+        safeAreaList: const [false, false, true, true],
+        showBackButton: true,
+        back: const Icon(LineIcons.arrowLeft),
+        next: const Icon(LineIcons.arrowRight),
+        done: Text(
+          AppLocalizations.of(context)!.done,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        curve: Curves.fastLinearToSlowEaseIn,
+        controlsMargin: const EdgeInsets.all(16),
+        controlsPadding: const EdgeInsets.all(4),
+        dotsDecorator: _buildDotsDecorator(),
+        dotsContainerDecorator: _buildDotsContainer(),
       ),
-      curve: Curves.fastLinearToSlowEaseIn,
-      controlsMargin: const EdgeInsets.all(16),
-      controlsPadding: const EdgeInsets.all(4),
-      dotsDecorator: _buildDotsDecorator(),
-      dotsContainerDecorator: _buildDotsContainer(),
     );
   }
 }

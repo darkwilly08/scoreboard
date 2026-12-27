@@ -146,5 +146,36 @@
   "reload": "Reload",
   "restore_error_invalid_file": "The file is not valid. Please select a valid backup file with the .db extension",
   "restore_error_general": "Error restoring backup",
-  "restore_success_message": "We need to reload the app to apply the changes"
+  "restore_success_message": "We need to reload the app to apply the changes",
+  "quick_match": "Quick",
+  "favorites": "Favorites",
+  "other_players": "Other players",
+  "search_players": "Search players...",
+  "guest_only_this_match": "Only this match (Guest)",
+  "quick_add_player": "Quick add",
+  "add_as_guest": "Add \"{name}\"...",
+  "@add_as_guest": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "John"
+      }
+    }
+  },
+  "player_number": "Player {number}",
+  "@player_number": {
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "us": "Us",
+  "them": "Them",
+  "me_tag": "Me",
+  "you_tag": "You",
+  "quick_player_name_hint": "Player name...",
+  "number_of_players": "Number of players",
+  "no_search_results": "No players found"
 }

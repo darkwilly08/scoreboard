@@ -184,8 +184,7 @@ class _AddUserPhoneView extends WidgetView<AddUserScreen, _AddUserScreenState> {
   }
 
   Widget? _buildTrailing() {
-    // TODO: improve this with a getter isOwner
-    if (!state.editMode || widget.user?.id == 0) {
+    if (!state.editMode || widget.user?.isOwner == true) {
       return null;
     }
 

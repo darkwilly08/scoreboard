@@ -20,18 +20,35 @@ class UsersScreen extends StatefulWidget {
 
 class _UserscreenState extends State<UsersScreen> {
   late UserController _userController;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     _userController = Provider.of<UserController>(context, listen: false);
 
-    _userController.initPlayerList();
+    _userController.refreshPlayerList();
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return _UsersPhoneView(this);
+  }
+
+  void handleSearchChanged(String value) {
+    setState(() => _searchQuery = value);
+  }
+
+  void handleClearSearch() {
+    _searchController.clear();
+    setState(() => _searchQuery = '');
   }
 
   void handleAddPlayerBtn() {
@@ -57,17 +74,44 @@ class _UserscreenState extends State<UsersScreen> {
 class _UsersPhoneView extends WidgetView<UsersScreen, _UserscreenState> {
   const _UsersPhoneView(state, {Key? key}) : super(state, key: key);
 
+  Widget _buildSearchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 4.0),
+      child: TextField(
+        controller: state._searchController,
+        onChanged: state.handleSearchChanged,
+        decoration: InputDecoration(
+          hintText: AppLocalizations.of(context)!.search_players,
+          prefixIcon: const Icon(LineIcons.search),
+          suffixIcon: state._searchQuery.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(LineIcons.times),
+                  onPressed: state.handleClearSearch,
+                )
+              : null,
+          filled: true,
+          isDense: true,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12.0),
+            borderSide: BorderSide.none,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildUserList(BuildContext context) {
     return Consumer<UserController>(builder: (context, userController, _) {
       var players = userController.players;
       if (players == null) {
-        return const CircularProgressIndicator();
+        return const Center(child: CircularProgressIndicator());
       }
 
       return UserList(
         users: players,
         onItemTapped: state.handleEditPlayerTap,
         onFavoriteIconTapped: state.handleToggleFavorite,
+        searchQuery: state._searchQuery,
       );
     });
   }
@@ -76,7 +120,6 @@ class _UsersPhoneView extends WidgetView<UsersScreen, _UserscreenState> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        // TODO: Add search by user feature.
         IconButton(
           icon: const Icon(LineIcons.plus),
           onPressed: () => state.handleAddPlayerBtn(),
@@ -93,7 +136,10 @@ class _UsersPhoneView extends WidgetView<UsersScreen, _UserscreenState> {
           trailing: _buildTrailing(),
         ),
         body: Column(
-          children: [Expanded(child: _buildUserList(context))],
+          children: [
+            _buildSearchBar(context),
+            Expanded(child: _buildUserList(context)),
+          ],
         ));
   }
 }
