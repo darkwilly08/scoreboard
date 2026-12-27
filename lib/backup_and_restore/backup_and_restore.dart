@@ -65,11 +65,9 @@ class BackupAndRestore {
   }
 
   Future<void> restore() async {
-    FilePickerResult? backupFile = await FilePicker.platform.pickFiles();
+    PlatformFile? backupFile = await FilePicker.pickFile();
 
-    if (backupFile == null ||
-        backupFile.files.isEmpty ||
-        backupFile.files.single.path?.endsWith("db") != true) {
+    if (backupFile == null || backupFile.path?.endsWith("db") != true) {
       throw ArgumentError("Invalid backup file");
     }
 
@@ -77,7 +75,7 @@ class BackupAndRestore {
 
     try {
       db.close();
-      final file = File(backupFile.files.single.path!);
+      final file = File(backupFile.path!);
       file.copySync(db.path);
     } catch (e) {
       throw Exception("Error restoring backup");

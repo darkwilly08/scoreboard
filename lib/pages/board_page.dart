@@ -7,7 +7,7 @@ class BoardPage extends StatelessWidget {
   LineTouchData get lineTouchData1 => LineTouchData(
         handleBuiltInTouches: true,
         touchTooltipData: LineTouchTooltipData(
-          tooltipBgColor: Colors.blueGrey.withValues(alpha: 0.8),
+          getTooltipColor: (_) => Colors.blueGrey.withValues(alpha: 0.8),
         ),
       );
 
@@ -50,7 +50,7 @@ class BoardPage extends StatelessWidget {
     }
 
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 10,
       child: text,
     );
@@ -192,7 +192,7 @@ class BoardPage extends StatelessWidget {
                         maxY: 20,
                         barTouchData: BarTouchData(
                           touchTooltipData: BarTouchTooltipData(
-                            tooltipBgColor: Colors.grey,
+                            getTooltipColor: (_) => Colors.grey,
                             getTooltipItem: (a, b, c, d) => null,
                           ),
                         ),
@@ -264,7 +264,7 @@ class BoardPage extends StatelessWidget {
     );
 
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 16, //margin top
       child: text,
     );
@@ -287,7 +287,7 @@ class BoardPage extends StatelessWidget {
       return Container();
     }
     return SideTitleWidget(
-      axisSide: meta.axisSide,
+      meta: meta,
       space: 0,
       child: Text(text, style: style),
     );
