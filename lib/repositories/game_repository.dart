@@ -25,10 +25,24 @@ class GameRepository {
         where: '${Tables.game}_id = ?', whereArgs: [game.id!]);
   }
 
+  Future<int> softDelete(int gameId) async {
+    final db = await AppData.database;
+    return db.update(
+      Tables.game,
+      {'${Tables.game}_is_deleted': 1},
+      where: '${Tables.game}_id = ?',
+      whereArgs: [gameId],
+    );
+  }
+
   Future<List<Game>> games() async {
     final db = await AppData.database;
 
-    final List<Map<String, dynamic>> maps = await db.query(Tables.game);
+    final List<Map<String, dynamic>> maps = await db.query(
+      Tables.game,
+      where: '${Tables.game}_is_deleted = ?',
+      whereArgs: [0],
+    );
 
     return List.generate(maps.length, (i) {
       var json = maps[i];
@@ -65,8 +79,14 @@ class GameRepository {
     group by game_id, is_me
     ''');
 
+    final gamesById = <int, Game>{
+      for (final game in games)
+        if (game.id != null) game.id!: game,
+    };
+
     for (var scoreTable in resultMap) {
-      var game = games.firstWhere((g) => g.id == scoreTable['game_id']);
+      final game = gamesById[scoreTable['game_id']];
+      if (game == null) continue;
       int scoreCount = scoreTable['score_count'] as int;
       if (scoreTable['is_me'] as int > 0) {
         game.won = scoreCount;

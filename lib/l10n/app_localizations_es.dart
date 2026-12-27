@@ -380,4 +380,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get no_search_results => 'No se encontraron jugadores';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get delete_game => 'Eliminar juego';
+
+  @override
+  String delete_game_message(String name) {
+    return '¿Eliminar \"$name\" de tu lista de juegos? El historial de partidas se mantendrá.';
+  }
+
+  @override
+  String game_deleted_success(String name) {
+    return '$name eliminado';
+  }
 }

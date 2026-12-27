@@ -29,7 +29,7 @@ class AppData {
         );
 
         await txn.execute(
-          'CREATE TABLE ${Tables.game}(${Tables.game}_id integer primary key autoincrement, ${Tables.game}_name text not null, ${Tables.game}_type_id integer not null, ${Tables.game}_target_score int not null, ${Tables.game}_target_score_wins integer not null, ${Tables.game}_is_negative_allowed integer not null, ${Tables.game}_two_halves integer, ${Tables.game}_np_min_val integer, ${Tables.game}_np_max_val integer, ${Tables.game}_np_step integer)',
+          'CREATE TABLE ${Tables.game}(${Tables.game}_id integer primary key autoincrement, ${Tables.game}_name text not null, ${Tables.game}_type_id integer not null, ${Tables.game}_target_score int not null, ${Tables.game}_target_score_wins integer not null, ${Tables.game}_is_negative_allowed integer not null, ${Tables.game}_two_halves integer, ${Tables.game}_np_min_val integer, ${Tables.game}_np_max_val integer, ${Tables.game}_np_step integer, ${Tables.game}_is_deleted integer not null default 0)',
         );
 
         await txn.execute(
@@ -88,6 +88,11 @@ class AppData {
           'ALTER TABLE ${Tables.user} ADD COLUMN ${Tables.user}_is_guest INTEGER NOT NULL DEFAULT 0',
         );
       }
-    }, version: 2);
+      if (oldVersion < 3) {
+        await db.execute(
+          'ALTER TABLE ${Tables.game} ADD COLUMN ${Tables.game}_is_deleted INTEGER NOT NULL DEFAULT 0',
+        );
+      }
+    }, version: 3);
   }
 }

@@ -784,6 +784,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No players found'**
   String get no_search_results;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @delete_game.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete game'**
+  String get delete_game;
+
+  /// No description provided for @delete_game_message.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove \"{name}\" from your games list? Past match history will be kept.'**
+  String delete_game_message(String name);
+
+  /// No description provided for @game_deleted_success.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String game_deleted_success(String name);
 }
 
 class _AppLocalizationsDelegate

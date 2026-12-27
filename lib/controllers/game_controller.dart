@@ -145,6 +145,19 @@ class GameController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteGame(Game game) async {
+    final id = game.id;
+    if (id == null) return;
+
+    await _gameRepository.softDelete(id);
+    _games?.removeWhere((g) => g.id == id);
+    if (_selectedGame?.id == id) {
+      _selectedGame = null;
+    }
+
+    notifyListeners();
+  }
+
   Future<void> initGameList() async {
     if (_games != null) {
       // _players!.sort(sortPlayers);
@@ -157,7 +170,9 @@ class GameController extends ChangeNotifier {
   }
 
   Future<void> refreshStats() async {
-    await _gameRepository.setSummarizedStats(_games!);
+    final currentGames = _games;
+    if (currentGames == null) return;
+    await _gameRepository.setSummarizedStats(currentGames);
     notifyListeners();
   }
 }

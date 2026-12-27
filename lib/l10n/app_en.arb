@@ -177,5 +177,25 @@
   "you_tag": "You",
   "quick_player_name_hint": "Player name...",
   "number_of_players": "Number of players",
-  "no_search_results": "No players found"
+  "no_search_results": "No players found",
+  "delete": "Delete",
+  "delete_game": "Delete game",
+  "delete_game_message": "Remove \"{name}\" from your games list? Past match history will be kept.",
+  "@delete_game_message": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Uno"
+      }
+    }
+  },
+  "game_deleted_success": "{name} deleted",
+  "@game_deleted_success": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Uno"
+      }
+    }
+  }
 }

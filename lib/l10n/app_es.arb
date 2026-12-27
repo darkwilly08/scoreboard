@@ -177,5 +177,25 @@
   "you_tag": "Vos",
   "quick_player_name_hint": "Nombre del jugador...",
   "number_of_players": "Cantidad de jugadores",
-  "no_search_results": "No se encontraron jugadores"
+  "no_search_results": "No se encontraron jugadores",
+  "delete": "Eliminar",
+  "delete_game": "Eliminar juego",
+  "delete_game_message": "¿Eliminar \"{name}\" de tu lista de juegos? El historial de partidas se mantendrá.",
+  "@delete_game_message": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Uno"
+      }
+    }
+  },
+  "game_deleted_success": "{name} eliminado",
+  "@game_deleted_success": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Uno"
+      }
+    }
+  }
 }
