@@ -1,116 +1,200 @@
+import 'package:anotador/controllers/stats_controller.dart';
 import 'package:anotador/fragments/game_list.dart';
-import 'package:anotador/patterns/widget_view.dart';
-import 'package:anotador/routes/routes.dart';
-import 'package:anotador/widgets/drawer.dart';
-import 'package:anotador/widgets/toggle_button.dart';
-import 'package:flutter/material.dart';
 import 'package:anotador/l10n/app_localizations.dart';
-import 'package:line_icons/line_icons.dart';
+import 'package:anotador/pages/board/raw_table_page.dart';
+import 'package:anotador/pages/settings_page.dart';
+import 'package:anotador/pages/users_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
-  static const String routeName = "/";
-  const HomeScreen({Key? key}) : super(key: key);
+  static const String routeName = '/';
+
+  const HomeScreen({super.key});
 
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _index = 0;
+  static const double _railBreakpoint = 600.0;
+  static const double _extendedRailBreakpoint = 900.0;
 
-  @override
-  Widget build(BuildContext context) {
-    return _HomePhoneView(this);
-  }
+  static const List<Widget> _pages = <Widget>[
+    GameListScreen(),
+    RawTablePage(embedded: true),
+    UsersScreen(embedded: true),
+    SettingsScreen(embedded: true),
+  ];
 
-  void handleToggleChanged(int index) {
-    setState(() {
-      _index = index;
-    });
-  }
+  int _selectedIndex = 0;
 
-  void handleCreateCustomGame() {
-    Navigator.pushNamed(context, Routes.gameSettings,
-        arguments: {'isNew': true});
-  }
-}
+  void _onDestinationSelected(int index) {
+    if (index != _selectedIndex) {
+      HapticFeedback.selectionClick();
+      setState(() => _selectedIndex = index);
+    }
 
-class _HomePhoneView extends WidgetView<HomeScreen, _HomeScreenState> {
-  const _HomePhoneView(state, {Key? key}) : super(state, key: key);
-
-  AppBar _buildTopHeader(BuildContext context) {
-    return AppBar(
-      backgroundColor: Colors.transparent,
-      elevation: 0.0,
-      actions: [
-        state._index == 0
-            ? IconButton(
-                icon: const Icon(LineIcons.plus),
-                onPressed: () => state.handleCreateCustomGame(),
-              )
-            : IconButton(
-                icon: const Icon(LineIcons.filter),
-                onPressed: () => {},
-              ),
-      ],
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    switch (state._index) {
-      case 0:
-        return const GameListScreen();
-      case 1:
-        // TODO: revert this when stats are ready
-        // return const BoardPage();
-        return Text(AppLocalizations.of(context)!.comingSoon);
-      default:
-        return Text(AppLocalizations.of(context)!.page_not_found);
+    if (index == 1) {
+      context.read<StatsController>().getRawTable();
     }
   }
 
-  Widget _buildFooter() {
-    return TextButton(
-      onPressed: () {
-        Navigator.pushNamed(state.context, Routes.boardTable);
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final destinations = <_HomeDestination>[
+      _HomeDestination(label: l10n.games, icon: LucideIcons.gamepad2),
+      _HomeDestination(label: l10n.history, icon: LucideIcons.history),
+      _HomeDestination(label: l10n.players, icon: LucideIcons.users),
+      _HomeDestination(label: l10n.settings, icon: LucideIcons.settings),
+    ];
+
+    final content = IndexedStack(
+      index: _selectedIndex,
+      children: _pages,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= _railBreakpoint;
+
+        if (isWide) {
+          final isExtended = constraints.maxWidth >= _extendedRailBreakpoint;
+          return _WideHomeShell(
+            selectedIndex: _selectedIndex,
+            isExtended: isExtended,
+            destinations: destinations,
+            onDestinationSelected: _onDestinationSelected,
+            content: content,
+          );
+        }
+
+        return _CompactHomeShell(
+          selectedIndex: _selectedIndex,
+          destinations: destinations,
+          onDestinationSelected: _onDestinationSelected,
+          content: content,
+        );
       },
-      child: Text(
-        AppLocalizations.of(state.context)!.history,
-        style: TextStyle(
-            color: Theme.of(state.context).colorScheme.secondaryContainer,
-            fontSize: 16),
-      ),
     );
   }
+}
 
-  void _drawerItemClicked(BuildContext context, String routeName) {
-    Navigator.pushNamed(context, routeName);
-  }
+class _HomeDestination {
+  const _HomeDestination({
+    required this.label,
+    required this.icon,
+  });
+
+  final String label;
+  final IconData icon;
+}
+
+class _CompactHomeShell extends StatelessWidget {
+  const _CompactHomeShell({
+    required this.selectedIndex,
+    required this.destinations,
+    required this.onDestinationSelected,
+    required this.content,
+  });
+
+  final int selectedIndex;
+  final List<_HomeDestination> destinations;
+  final ValueChanged<int> onDestinationSelected;
+  final Widget content;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-        appBar: _buildTopHeader(context),
-        drawer: AppDrawer(
-          onItemClicked: (route) => _drawerItemClicked(context, route),
+      body: content,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: scheme.outlineVariant.withValues(alpha: 0.45),
+              width: 1,
+            ),
+          ),
         ),
-        body: Column(
-          children: [
-            Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: CustomToggleButton(
-                  firstBtnText: AppLocalizations.of(context)!.games,
-                  secondBtnText: AppLocalizations.of(context)!.stats,
-                  onChanged: state.handleToggleChanged,
-                )),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 500),
-                child: _buildBody(context),
+        child: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: onDestinationSelected,
+          destinations: [
+            for (final destination in destinations)
+              NavigationDestination(
+                icon: Icon(destination.icon),
+                selectedIcon: Icon(destination.icon),
+                label: destination.label,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WideHomeShell extends StatelessWidget {
+  const _WideHomeShell({
+    required this.selectedIndex,
+    required this.isExtended,
+    required this.destinations,
+    required this.onDestinationSelected,
+    required this.content,
+  });
+
+  final int selectedIndex;
+  final bool isExtended;
+  final List<_HomeDestination> destinations;
+  final ValueChanged<int> onDestinationSelected;
+  final Widget content;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final railBg = theme.navigationRailTheme.backgroundColor ??
+        (scheme.brightness == Brightness.dark
+            ? scheme.surfaceContainerLow
+            : scheme.surfaceContainerLowest);
+
+    return Scaffold(
+      body: Row(
+        children: [
+          Material(
+            color: railBg,
+            child: SafeArea(
+              right: false,
+              child: NavigationRail(
+                selectedIndex: selectedIndex,
+                extended: isExtended,
+                labelType: isExtended
+                    ? NavigationRailLabelType.none
+                    : NavigationRailLabelType.all,
+                onDestinationSelected: onDestinationSelected,
+                destinations: [
+                  for (final destination in destinations)
+                    NavigationRailDestination(
+                      icon: Icon(destination.icon),
+                      selectedIcon: Icon(destination.icon),
+                      label: Text(destination.label),
+                    ),
+                ],
               ),
             ),
-            _buildFooter(),
-          ],
-        ));
+          ),
+          VerticalDivider(
+            width: 1,
+            thickness: 1,
+            color: scheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+          Expanded(child: content),
+        ],
+      ),
+    );
   }
 }
