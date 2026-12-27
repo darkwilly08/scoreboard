@@ -1,0 +1,333 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get title => 'Scoreboard';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get interface => 'Interface';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get es => 'Spanish';
+
+  @override
+  String get en => 'English';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get light_theme => 'Light';
+
+  @override
+  String get dark_theme => 'Dark';
+
+  @override
+  String get languageSelector => 'Select the language';
+
+  @override
+  String get players => 'Players';
+
+  @override
+  String get add_player => 'Add player';
+
+  @override
+  String get input_name => 'Name';
+
+  @override
+  String get input_initial => 'Initial';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get error_field_mandatory => 'This field is mandatory';
+
+  @override
+  String get edit_player => 'Edit player';
+
+  @override
+  String get no_selected_players => 'No selected players';
+
+  @override
+  String get no_players_description =>
+      'Wait! You need to add players or teams before starting the match.';
+
+  @override
+  String get back => 'Go back';
+
+  @override
+  String get page_not_found => 'Page not found';
+
+  @override
+  String get comingSoon => 'Coming soon...';
+
+  @override
+  String player_added_success(String name) {
+    return '$name was added successfuly!';
+  }
+
+  @override
+  String player_edited_success(String name) {
+    return '$name was edited successfuly!';
+  }
+
+  @override
+  String player_removed_success(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String get teams => 'Teams';
+
+  @override
+  String get team => 'Team';
+
+  @override
+  String get ffa => 'FFA';
+
+  @override
+  String get new_match => 'New match';
+
+  @override
+  String empty_list(String name) {
+    return '$name list is empty';
+  }
+
+  @override
+  String get match_in_progress => 'There\'s a match in progress';
+
+  @override
+  String get continue_match_question =>
+      'Do you want to continue the ongoing match?';
+
+  @override
+  String get are_you_sure => 'Are you sure?';
+
+  @override
+  String get match_available_later =>
+      'The match will be available to continue it later';
+
+  @override
+  String get games => 'Games';
+
+  @override
+  String get stats => 'Stats';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get rules => 'Rules';
+
+  @override
+  String get basic => 'Basic';
+
+  @override
+  String get target_score_wins => 'Target score wins';
+
+  @override
+  String get customize_game => 'Customize game';
+
+  @override
+  String get game_name => 'Game name';
+
+  @override
+  String get scoreboard_type => 'Scoreboard type';
+
+  @override
+  String get is_negative_allowed => 'Allows negative scores';
+
+  @override
+  String get target_score => 'Target score';
+
+  @override
+  String get more_settings => 'More rules';
+
+  @override
+  String get bad_plus_good => 'Bad + Good';
+
+  @override
+  String get restart_match => 'Restart match';
+
+  @override
+  String get exit => 'Exit';
+
+  @override
+  String get add_team => 'Add Team';
+
+  @override
+  String get onboarding_welcome_title => 'Welcome to the Scoreboard App!';
+
+  @override
+  String get onboarding_welcome_description =>
+      'Here you can keep score of popular card and dice games and also create your own';
+
+  @override
+  String get onboarding_letsgo_title => 'Let’s get started!';
+
+  @override
+  String get onboarding_letsgo_description =>
+      'Write down your name and start keeping track of your wins!';
+
+  @override
+  String get onboarding_quote => 'While playing Uno remember: Safety first';
+
+  @override
+  String get onboarding_missing_name => 'Please tell us your name';
+
+  @override
+  String get display_name => 'Display name';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get new_game => 'New game';
+
+  @override
+  String get max => 'Max';
+
+  @override
+  String get min => 'Min';
+
+  @override
+  String get step => 'Step';
+
+  @override
+  String get np_title => 'Popup - number picker';
+
+  @override
+  String get np_max_title => 'Max value';
+
+  @override
+  String get np_max_description =>
+      'The highest score on the selector. You can still type in higher values manually.';
+
+  @override
+  String get np_min_title => 'Min value';
+
+  @override
+  String get np_min_description =>
+      'The lowest score on the selector. You can still type in lower values manually.';
+
+  @override
+  String get np_step_title => 'Step value';
+
+  @override
+  String get np_step_description =>
+      'Resolution of the selector. With a step of 10, the options would be 0, 10, 20, 30 and so on.';
+
+  @override
+  String np_max_error(int targetScore) {
+    return 'Number picker max value must be lower or equal to target score ($targetScore)';
+  }
+
+  @override
+  String np_min_error(int npMaxVal) {
+    return 'Number picker min value must be lower than number picker max value ($npMaxVal)';
+  }
+
+  @override
+  String get np_step_error => 'Number picker step value must be greater than 0';
+
+  @override
+  String get game_name_missing => 'Please add a game title to continue!';
+
+  @override
+  String get table_header_game => 'Game';
+
+  @override
+  String get table_header_my_team => 'My Team';
+
+  @override
+  String get table_header_opponent => 'Opponents';
+
+  @override
+  String get table_header_date => 'Date';
+
+  @override
+  String get table_header_score => 'Score';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get backup => 'Data backup';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get restore => 'Data restore';
+
+  @override
+  String get pick_backup_file => 'Pick backup file';
+
+  @override
+  String get backup_options_title => 'Backup options';
+
+  @override
+  String get local_backup => 'Manual backup';
+
+  @override
+  String get google_drive_backup => 'Google Drive';
+
+  @override
+  String get backup_success => 'Backup saved in Download folder successfully';
+
+  @override
+  String get access_denied => 'Access denied';
+
+  @override
+  String get access_denied_description =>
+      'You need to grant file access permission in order to download the backup file. Please open the app settings and grant the permission.';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get restore_success => 'Data restored successfully';
+
+  @override
+  String get reload => 'Reload';
+
+  @override
+  String get restore_error_invalid_file =>
+      'The file is not valid. Please select a valid backup file with the .db extension';
+
+  @override
+  String get restore_error_general => 'Error restoring backup';
+
+  @override
+  String get restore_success_message =>
+      'We need to reload the app to apply the changes';
+}

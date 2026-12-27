@@ -3,7 +3,7 @@ import 'package:anotador/controllers/owner_controller.dart';
 import 'package:anotador/themes/app_theme.dart';
 import 'package:anotador/widgets/snackbars.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:anotador/l10n/app_localizations.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:line_icons/line_icons.dart';
 import 'package:provider/provider.dart';

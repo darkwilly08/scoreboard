@@ -1,0 +1,333 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get title => 'Anotador';
+
+  @override
+  String get version => 'Versión';
+
+  @override
+  String get home => 'Inicio';
+
+  @override
+  String get settings => 'Configuración';
+
+  @override
+  String get interface => 'Interfaz';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get es => 'Español';
+
+  @override
+  String get en => 'Inglés';
+
+  @override
+  String get theme => 'Tema';
+
+  @override
+  String get light_theme => 'Claro';
+
+  @override
+  String get dark_theme => 'Oscuro';
+
+  @override
+  String get languageSelector => 'Seleccione el idioma';
+
+  @override
+  String get players => 'Jugadores';
+
+  @override
+  String get add_player => 'Agregar jugador';
+
+  @override
+  String get input_name => 'Nombre';
+
+  @override
+  String get input_initial => 'Inicial';
+
+  @override
+  String get favorite => 'Favorito';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get error_field_mandatory => 'Por favor complete este campo';
+
+  @override
+  String get edit_player => 'Editar jugador';
+
+  @override
+  String get no_selected_players => 'No seleccionó jugadores';
+
+  @override
+  String get no_players_description =>
+      'Espere! Tiene que elegir jugadores o formar equipos para la partida.';
+
+  @override
+  String get back => 'Volver';
+
+  @override
+  String get page_not_found => 'Página no encontrada';
+
+  @override
+  String get comingSoon => 'Próximamente...';
+
+  @override
+  String player_added_success(String name) {
+    return '¡El jugador $name fue agregado con éxito!';
+  }
+
+  @override
+  String player_edited_success(String name) {
+    return '¡El jugador $name fue editado con éxito!';
+  }
+
+  @override
+  String player_removed_success(String name) {
+    return 'El jugador $name fue removido';
+  }
+
+  @override
+  String get start => 'Comenzar';
+
+  @override
+  String get teams => 'Equipos';
+
+  @override
+  String get team => 'Equipo';
+
+  @override
+  String get ffa => 'Oponentes';
+
+  @override
+  String get new_match => 'Nueva partida';
+
+  @override
+  String empty_list(String name) {
+    return 'La lista $name está vacia';
+  }
+
+  @override
+  String get match_in_progress => 'Hay una partida en curso';
+
+  @override
+  String get continue_match_question => '¿Querés continuar la partida vigente?';
+
+  @override
+  String get are_you_sure => '¿Estás seguro?';
+
+  @override
+  String get match_available_later =>
+      'La partida estará disponible para continuarla más tarde';
+
+  @override
+  String get games => 'Juegos';
+
+  @override
+  String get stats => 'Estadísticas';
+
+  @override
+  String get accept => 'Aceptar';
+
+  @override
+  String get rules => 'Reglas';
+
+  @override
+  String get basic => 'Básico';
+
+  @override
+  String get target_score_wins => 'El primero que llega gana';
+
+  @override
+  String get customize_game => 'Personalizar juego';
+
+  @override
+  String get game_name => 'Nombre del juego';
+
+  @override
+  String get scoreboard_type => 'Tipo de anotador';
+
+  @override
+  String get is_negative_allowed => 'Permite puntaje negativo';
+
+  @override
+  String get target_score => 'Puntaje';
+
+  @override
+  String get more_settings => 'Otras reglas';
+
+  @override
+  String get bad_plus_good => 'Malas + Buenas';
+
+  @override
+  String get restart_match => 'Reinicar partida';
+
+  @override
+  String get exit => 'Salir';
+
+  @override
+  String get add_team => 'Agregar equipo';
+
+  @override
+  String get onboarding_welcome_title => '¡Bienvenido a tu nuevo Anotador!';
+
+  @override
+  String get onboarding_welcome_description =>
+      'En esta app podrás llevar el puntaje de todos tus juegos de cartas y dados, y ver tus estadísticas';
+
+  @override
+  String get onboarding_letsgo_title => '¡Comencemos!';
+
+  @override
+  String get onboarding_letsgo_description =>
+      'Completá tu nombre para empezar a registrar tus partidas';
+
+  @override
+  String get onboarding_quote => '¡No te olvides de mostrar el tanto!';
+
+  @override
+  String get onboarding_missing_name =>
+      'Tu nombre nos permite llevar tus estadísticas';
+
+  @override
+  String get display_name => 'Nombre de usuario';
+
+  @override
+  String get done => 'Listo';
+
+  @override
+  String get new_game => 'Nuevo juego';
+
+  @override
+  String get max => 'Max';
+
+  @override
+  String get min => 'Min';
+
+  @override
+  String get step => 'Intervalo';
+
+  @override
+  String get np_title => 'Selector de puntaje';
+
+  @override
+  String get np_max_title => 'Valor máximo';
+
+  @override
+  String get np_max_description =>
+      'Puntuación máxima en el selector. Siempre podes indicar valores mayores manualmente.';
+
+  @override
+  String get np_min_title => 'Valor mínimo';
+
+  @override
+  String get np_min_description =>
+      'Puntuación mínima en el selector. Siempre podes indicar valores menores manualmente.';
+
+  @override
+  String get np_step_title => 'Valor del intervalo';
+
+  @override
+  String get np_step_description =>
+      'Paso del intervalo. Con un intervalo de 10, las opciones serán 0, 10, 20, 30...';
+
+  @override
+  String np_max_error(int targetScore) {
+    return 'El valor máximo debe ser menor al puntaje ($targetScore) objetivo';
+  }
+
+  @override
+  String np_min_error(int npMaxVal) {
+    return 'El valor mínimo debe ser menor al valor máximo ($npMaxVal)';
+  }
+
+  @override
+  String get np_step_error => 'El valor del intervalo debe ser mayor a 0';
+
+  @override
+  String get game_name_missing => 'Por favor completá el nombre del juego';
+
+  @override
+  String get table_header_game => 'Juego';
+
+  @override
+  String get table_header_my_team => 'Equipo';
+
+  @override
+  String get table_header_opponent => 'Rivales';
+
+  @override
+  String get table_header_date => 'Fecha';
+
+  @override
+  String get table_header_score => 'Puntos';
+
+  @override
+  String get history => 'Historial';
+
+  @override
+  String get backup => 'Respaldar datos';
+
+  @override
+  String get manual => 'Manual';
+
+  @override
+  String get restore => 'Restaurar datos';
+
+  @override
+  String get pick_backup_file => 'Seleccionar archivo de respaldo';
+
+  @override
+  String get backup_options_title => '¿Cómo querés respaldar tus datos?';
+
+  @override
+  String get local_backup => 'Respaldo manual';
+
+  @override
+  String get google_drive_backup => 'Google Drive';
+
+  @override
+  String get backup_success => 'Respaldo exitoso en la carpeta Descargas';
+
+  @override
+  String get access_denied => 'Permiso denegado';
+
+  @override
+  String get access_denied_description =>
+      'Para poder realizar el backup de tus datos, necesitás habilitar el permiso de almacenamiento en tu dispositivo. Para hacerlo, debes ir a la configuración de la aplicación.';
+
+  @override
+  String get filters => 'Filtros';
+
+  @override
+  String get restore_success => 'Datos restaurados con éxito';
+
+  @override
+  String get reload => 'Recargar';
+
+  @override
+  String get restore_error_invalid_file =>
+      'El archivo no es válido. Seleccioná un archivo de respaldo válido con la extensión .db';
+
+  @override
+  String get restore_error_general => 'Error restaurando datos';
+
+  @override
+  String get restore_success_message =>
+      'Es necesario recargar la aplicación para que los cambios surtan efecto.';
+}

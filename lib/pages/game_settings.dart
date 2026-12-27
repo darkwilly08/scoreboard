@@ -6,7 +6,7 @@ import 'package:anotador/widgets/custom_text_button.dart';
 import 'package:anotador/widgets/dialogs/input_dialog.dart';
 import 'package:anotador/widgets/snackbars.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:anotador/l10n/app_localizations.dart';
 import 'package:line_icons/line_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:settings_ui/settings_ui.dart';

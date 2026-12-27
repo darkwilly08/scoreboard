@@ -6,7 +6,7 @@ import 'package:anotador/routes/routes.dart';
 import 'package:anotador/utils/date_helper.dart' as date_helper;
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:anotador/l10n/app_localizations.dart';
 import 'package:horizontal_data_table/horizontal_data_table.dart';
 import 'package:line_icons/line_icons.dart';
 import 'package:provider/provider.dart';
