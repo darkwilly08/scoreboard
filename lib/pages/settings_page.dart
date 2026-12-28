@@ -184,6 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const AppSurfaceGroup(
                     children: [
                       _QuickScoreGestureRow(),
+                      _ShowRoundDeltasRow(),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -339,6 +340,28 @@ class _QuickScoreGestureRow extends StatelessWidget {
         context.read<SettingsController>().setRequireLongPressForQuickScore(
               value,
             );
+      },
+    );
+  }
+}
+
+class _ShowRoundDeltasRow extends StatelessWidget {
+  const _ShowRoundDeltasRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final showRoundDeltas = context.select<SettingsController, bool>(
+      (controller) => controller.showRoundDeltas,
+    );
+
+    return AppSwitchRow(
+      icon: LucideIcons.diff,
+      title: l10n.show_round_deltas_title,
+      subtitle: l10n.show_round_deltas_subtitle,
+      value: showRoundDeltas,
+      onChanged: (value) {
+        context.read<SettingsController>().setShowRoundDeltas(value);
       },
     );
   }

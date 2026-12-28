@@ -268,6 +268,8 @@
   "require_long_press_title": "Mantener presionado para cargar",
   "require_long_press_subtitle_on": "Mantené presionada una columna (~300 ms) para deslizar y sumar o restar puntos",
   "require_long_press_subtitle_off": "Tocá para sumar el paso base y luego seguí tocando o deslizá al instante; mantené presionado si preferís deslizar directo",
+  "show_round_deltas_title": "Mostrar variación por ronda",
+  "show_round_deltas_subtitle": "Muestra +xxx / -xxx arriba de cada puntaje desde la segunda ronda",
   "home_in_progress_label": "Partida en curso",
   "home_resume_match": "Reanudar",
   "home_last_session_label": "Última jornada · {date}",

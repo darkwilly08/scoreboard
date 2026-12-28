@@ -511,6 +511,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime';
 
   @override
+  String get show_round_deltas_title => 'Show round change';
+
+  @override
+  String get show_round_deltas_subtitle =>
+      'Shows +xxx / -xxx above each score starting from the second round';
+
+  @override
   String get home_in_progress_label => 'Match in progress';
 
   @override
