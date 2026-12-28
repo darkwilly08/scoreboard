@@ -83,6 +83,7 @@ class MatchController extends ChangeNotifier {
 
   Future<void> cancelMatchesByGameId(int gameId) async {
     await _matchRepository.cancelMatchesByGameId(gameId);
+    await _gameController?.refreshStats();
   }
 
   Future<void> removeLatestResult(Team team) async {
@@ -179,16 +180,19 @@ class MatchController extends ChangeNotifier {
     //   }
     // }
 
+    _match!.updatedAt = DateTime.now();
+
     if (team.status.id == TeamStatus.WON || hasOthersLost()) {
       _match!.status.id = MatchStatus.ENDED;
       _match!.endAt = DateTime.now();
       await _matchRepository.setTeamStatusByMatch(_match!);
+      await _matchRepository.update(_match!);
       await _gameController?.refreshStats();
       notifyListeners();
     } else {
       _match!.status.id = MatchStatus.IN_PROGRES;
+      await _matchRepository.update(_match!);
+      await _gameController?.refreshStats();
     }
-
-    await _matchRepository.update(_match!);
   }
 }

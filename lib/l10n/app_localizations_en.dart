@@ -506,4 +506,146 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get require_long_press_subtitle_off =>
       'Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime';
+
+  @override
+  String get home_in_progress_label => 'Match in progress';
+
+  @override
+  String get home_resume_match => 'Resume';
+
+  @override
+  String home_last_session_label(String date) {
+    return 'Last session · $date';
+  }
+
+  @override
+  String get home_date_today => 'Today';
+
+  @override
+  String get home_date_yesterday => 'Yesterday';
+
+  @override
+  String home_day_single_won(String game) {
+    return 'You won at $game';
+  }
+
+  @override
+  String home_day_single_lost(String game) {
+    return 'You lost at $game';
+  }
+
+  @override
+  String home_day_single_played(String game) {
+    return '1 match of $game';
+  }
+
+  @override
+  String home_day_undefeated(int won, int total) {
+    return 'Undefeated! $won of $total won';
+  }
+
+  @override
+  String home_day_winless(int total) {
+    return '0 of $total — time for a rematch';
+  }
+
+  @override
+  String home_day_mixed(int won, int total) {
+    return 'You won $won of $total';
+  }
+
+  @override
+  String home_day_played_only(int total) {
+    return '$total matches played';
+  }
+
+  @override
+  String get home_win_short => 'W';
+
+  @override
+  String get home_loss_short => 'L';
+
+  @override
+  String get home_welcome_title => 'Ready to keep score?';
+
+  @override
+  String get home_welcome_subtitle => 'Pick a game below or create your own.';
+
+  @override
+  String get home_create_custom_game_title => 'Create custom game';
+
+  @override
+  String get home_create_custom_game_subtitle =>
+      'Set your own rules & target score';
+
+  @override
+  String home_phrase_undefeated_1(int won, int total) {
+    return 'Undefeated ($won/$total). Anyone else?';
+  }
+
+  @override
+  String get home_phrase_undefeated_2 => 'Clean sweep. Too easy.';
+
+  @override
+  String get home_phrase_undefeated_3 => 'Unstoppable. Who’s next?';
+
+  @override
+  String home_phrase_majority_win_1(int won, int total) {
+    return 'Solid run — won $won of $total.';
+  }
+
+  @override
+  String home_phrase_majority_win_2(int won, int total) {
+    return 'On a roll ($won/$total). Keep it going?';
+  }
+
+  @override
+  String get home_phrase_majority_win_3 => 'Good session. Rematch?';
+
+  @override
+  String home_phrase_even_1(int won, int total) {
+    return 'Neck and neck ($won/$total). Tiebreaker?';
+  }
+
+  @override
+  String get home_phrase_even_2 => 'Dead even. Time to settle it.';
+
+  @override
+  String get home_phrase_even_3 => 'Split the room. One more?';
+
+  @override
+  String home_phrase_majority_loss_1(int won, int total) {
+    return 'Rough one ($won/$total). Rematch?';
+  }
+
+  @override
+  String get home_phrase_majority_loss_2 =>
+      'Tough crowd. Ready to bounce back?';
+
+  @override
+  String get home_phrase_majority_loss_3 =>
+      'Could\'ve gone better. Run it back?';
+
+  @override
+  String get home_phrase_winless_1 => 'We don\'t talk about this session.';
+
+  @override
+  String home_phrase_winless_2(int total) {
+    return '0 for $total. Nowhere to go but up.';
+  }
+
+  @override
+  String get home_phrase_winless_3 => 'Ouch. Immediate rematch required.';
+
+  @override
+  String get home_phrase_single_win_1 => 'One and done. Clean win.';
+
+  @override
+  String get home_phrase_single_win_2 => 'Quick win. Ready for round two?';
+
+  @override
+  String get home_phrase_single_loss_1 => 'That was just a warm-up, right?';
+
+  @override
+  String get home_phrase_single_loss_2 => 'Doesn\'t count. Run it back.';
 }

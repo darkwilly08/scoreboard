@@ -1006,6 +1006,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime'**
   String get require_long_press_subtitle_off;
+
+  /// No description provided for @home_in_progress_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Match in progress'**
+  String get home_in_progress_label;
+
+  /// No description provided for @home_resume_match.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get home_resume_match;
+
+  /// No description provided for @home_last_session_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Last session · {date}'**
+  String home_last_session_label(String date);
+
+  /// No description provided for @home_date_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get home_date_today;
+
+  /// No description provided for @home_date_yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get home_date_yesterday;
+
+  /// No description provided for @home_day_single_won.
+  ///
+  /// In en, this message translates to:
+  /// **'You won at {game}'**
+  String home_day_single_won(String game);
+
+  /// No description provided for @home_day_single_lost.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost at {game}'**
+  String home_day_single_lost(String game);
+
+  /// No description provided for @home_day_single_played.
+  ///
+  /// In en, this message translates to:
+  /// **'1 match of {game}'**
+  String home_day_single_played(String game);
+
+  /// No description provided for @home_day_undefeated.
+  ///
+  /// In en, this message translates to:
+  /// **'Undefeated! {won} of {total} won'**
+  String home_day_undefeated(int won, int total);
+
+  /// No description provided for @home_day_winless.
+  ///
+  /// In en, this message translates to:
+  /// **'0 of {total} — time for a rematch'**
+  String home_day_winless(int total);
+
+  /// No description provided for @home_day_mixed.
+  ///
+  /// In en, this message translates to:
+  /// **'You won {won} of {total}'**
+  String home_day_mixed(int won, int total);
+
+  /// No description provided for @home_day_played_only.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} matches played'**
+  String home_day_played_only(int total);
+
+  /// No description provided for @home_win_short.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get home_win_short;
+
+  /// No description provided for @home_loss_short.
+  ///
+  /// In en, this message translates to:
+  /// **'L'**
+  String get home_loss_short;
+
+  /// No description provided for @home_welcome_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to keep score?'**
+  String get home_welcome_title;
+
+  /// No description provided for @home_welcome_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a game below or create your own.'**
+  String get home_welcome_subtitle;
+
+  /// No description provided for @home_create_custom_game_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Create custom game'**
+  String get home_create_custom_game_title;
+
+  /// No description provided for @home_create_custom_game_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your own rules & target score'**
+  String get home_create_custom_game_subtitle;
+
+  /// No description provided for @home_phrase_undefeated_1.
+  ///
+  /// In en, this message translates to:
+  /// **'Undefeated ({won}/{total}). Anyone else?'**
+  String home_phrase_undefeated_1(int won, int total);
+
+  /// No description provided for @home_phrase_undefeated_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean sweep. Too easy.'**
+  String get home_phrase_undefeated_2;
+
+  /// No description provided for @home_phrase_undefeated_3.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstoppable. Who’s next?'**
+  String get home_phrase_undefeated_3;
+
+  /// No description provided for @home_phrase_majority_win_1.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid run — won {won} of {total}.'**
+  String home_phrase_majority_win_1(int won, int total);
+
+  /// No description provided for @home_phrase_majority_win_2.
+  ///
+  /// In en, this message translates to:
+  /// **'On a roll ({won}/{total}). Keep it going?'**
+  String home_phrase_majority_win_2(int won, int total);
+
+  /// No description provided for @home_phrase_majority_win_3.
+  ///
+  /// In en, this message translates to:
+  /// **'Good session. Rematch?'**
+  String get home_phrase_majority_win_3;
+
+  /// No description provided for @home_phrase_even_1.
+  ///
+  /// In en, this message translates to:
+  /// **'Neck and neck ({won}/{total}). Tiebreaker?'**
+  String home_phrase_even_1(int won, int total);
+
+  /// No description provided for @home_phrase_even_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead even. Time to settle it.'**
+  String get home_phrase_even_2;
+
+  /// No description provided for @home_phrase_even_3.
+  ///
+  /// In en, this message translates to:
+  /// **'Split the room. One more?'**
+  String get home_phrase_even_3;
+
+  /// No description provided for @home_phrase_majority_loss_1.
+  ///
+  /// In en, this message translates to:
+  /// **'Rough one ({won}/{total}). Rematch?'**
+  String home_phrase_majority_loss_1(int won, int total);
+
+  /// No description provided for @home_phrase_majority_loss_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tough crowd. Ready to bounce back?'**
+  String get home_phrase_majority_loss_2;
+
+  /// No description provided for @home_phrase_majority_loss_3.
+  ///
+  /// In en, this message translates to:
+  /// **'Could\'ve gone better. Run it back?'**
+  String get home_phrase_majority_loss_3;
+
+  /// No description provided for @home_phrase_winless_1.
+  ///
+  /// In en, this message translates to:
+  /// **'We don\'t talk about this session.'**
+  String get home_phrase_winless_1;
+
+  /// No description provided for @home_phrase_winless_2.
+  ///
+  /// In en, this message translates to:
+  /// **'0 for {total}. Nowhere to go but up.'**
+  String home_phrase_winless_2(int total);
+
+  /// No description provided for @home_phrase_winless_3.
+  ///
+  /// In en, this message translates to:
+  /// **'Ouch. Immediate rematch required.'**
+  String get home_phrase_winless_3;
+
+  /// No description provided for @home_phrase_single_win_1.
+  ///
+  /// In en, this message translates to:
+  /// **'One and done. Clean win.'**
+  String get home_phrase_single_win_1;
+
+  /// No description provided for @home_phrase_single_win_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick win. Ready for round two?'**
+  String get home_phrase_single_win_2;
+
+  /// No description provided for @home_phrase_single_loss_1.
+  ///
+  /// In en, this message translates to:
+  /// **'That was just a warm-up, right?'**
+  String get home_phrase_single_loss_1;
+
+  /// No description provided for @home_phrase_single_loss_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t count. Run it back.'**
+  String get home_phrase_single_loss_2;
 }
 
 class _AppLocalizationsDelegate

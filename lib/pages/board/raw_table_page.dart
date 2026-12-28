@@ -84,7 +84,8 @@ class _RawTablePageState extends State<RawTablePage> {
             return CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                SliverAppBar.medium(
+                SliverAppBar(
+                  pinned: true,
                   automaticallyImplyLeading: false,
                   leading: widget.embedded
                       ? null

@@ -1,4 +1,5 @@
 import 'package:anotador/model/game.dart';
+import 'package:anotador/model/home_summary.dart';
 import 'package:anotador/model/match.dart';
 import 'package:anotador/model/match_status.dart';
 import 'package:anotador/model/player.dart';
@@ -102,22 +103,119 @@ class MatchRepository {
   Future<Match?> getMatchByStatusAndGameId(int statusId, int gameId) async {
     final db = await AppData.database;
 
-    final List<Map<String, dynamic>> maps = (await db.rawQuery('''
+    final idRows = await db.rawQuery('''
+      SELECT m.${Tables.match}_id AS match_id
+      FROM ${Tables.match} m
+      WHERE m.${Tables.match}_status_id = ?
+        AND m.${Tables.match}_game_id = ?
+      ORDER BY m.${Tables.match}_updated_at DESC, m.${Tables.match}_id DESC
+      LIMIT 1
+    ''', [statusId, gameId]);
+
+    if (idRows.isEmpty) return null;
+    final matchId = idRows.first['match_id'] as int;
+    return _hydrateMatchById(db, matchId);
+  }
+
+  /// Returns the most recently updated match currently in progress across all
+  /// non-deleted games, or `null` if none exists.
+  Future<Match?> getLatestMatchInProgress() async {
+    final db = await AppData.database;
+
+    final idRows = await db.rawQuery('''
+      SELECT m.${Tables.match}_id AS match_id
+      FROM ${Tables.match} m
+      INNER JOIN ${Tables.game} g
+        ON g.${Tables.game}_id = m.${Tables.match}_game_id
+      WHERE m.${Tables.match}_status_id = ?
+        AND g.${Tables.game}_is_deleted = 0
+      ORDER BY m.${Tables.match}_updated_at DESC, m.${Tables.match}_id DESC
+      LIMIT 1
+    ''', [MatchStatus.IN_PROGRES]);
+
+    if (idRows.isEmpty) return null;
+    final matchId = idRows.first['match_id'] as int;
+    return _hydrateMatchById(db, matchId);
+  }
+
+  /// Summarizes all finished matches from the most recent calendar day played.
+  Future<LastPlayDaySummary?> getLastPlayDaySummary() async {
+    final db = await AppData.database;
+
+    final latestDayRows = await db.rawQuery('''
+      SELECT substr(m.${Tables.match}_end_at, 1, 10) AS play_day
+      FROM ${Tables.match} m
+      WHERE m.${Tables.match}_end_at IS NOT NULL
+        AND m.${Tables.match}_status_id = ?
+      ORDER BY m.${Tables.match}_end_at DESC, m.${Tables.match}_id DESC
+      LIMIT 1
+    ''', [MatchStatus.ENDED]);
+
+    if (latestDayRows.isEmpty) return null;
+    final playDay = latestDayRows.first['play_day'] as String?;
+    if (playDay == null || playDay.isEmpty) return null;
+
+    final rows = await db.rawQuery('''
+      SELECT
+        m.${Tables.match}_id AS match_id,
+        m.${Tables.match}_game_id AS game_id,
+        g.${Tables.game}_name AS game_name,
+        g.${Tables.game}_type_id AS game_type_id,
+        m.${Tables.match}_end_at AS end_at,
+        MAX(CASE WHEN tp.${Tables.team_player}_user_id = 0 THEN t.${Tables.team}_status_id ELSE NULL END) AS owner_status_id
+      FROM ${Tables.match} m
+      INNER JOIN ${Tables.game} g
+        ON g.${Tables.game}_id = m.${Tables.match}_game_id
+      LEFT JOIN ${Tables.team} t
+        ON t.${Tables.team}_match_id = m.${Tables.match}_id
+      LEFT JOIN ${Tables.team_player} tp
+        ON tp.${Tables.team_player}_team_id = t.${Tables.team}_id
+      WHERE m.${Tables.match}_end_at IS NOT NULL
+        AND m.${Tables.match}_status_id = ?
+        AND substr(m.${Tables.match}_end_at, 1, 10) = ?
+      GROUP BY m.${Tables.match}_id
+      ORDER BY m.${Tables.match}_end_at DESC, m.${Tables.match}_id DESC
+    ''', [MatchStatus.ENDED, playDay]);
+
+    if (rows.isEmpty) return null;
+
+    final records = <DayMatchRecord>[];
+    for (final row in rows) {
+      final endAtRaw = row['end_at'] as String?;
+      if (endAtRaw == null) continue;
+      records.add(
+        DayMatchRecord(
+          matchId: row['match_id'] as int?,
+          gameId: row['game_id'] as int,
+          gameName: row['game_name'] as String,
+          gameTypeId: row['game_type_id'] as int,
+          endAt: DateUtils.instance.fromDB(endAtRaw),
+          ownerStatusId: row['owner_status_id'] as int?,
+        ),
+      );
+    }
+
+    return LastPlayDaySummary.fromMatchRecords(records);
+  }
+
+  Future<Match?> _hydrateMatchById(Database db, int matchId) async {
+    final List<Map<String, dynamic>> maps = await db.rawQuery('''
       SELECT * FROM ${Tables.match} m
       INNER JOIN ${Tables.game} g
       ON g.${Tables.game}_id = m.${Tables.match}_game_id
       INNER JOIN ${Tables.team} t
       ON m.${Tables.match}_id = t.${Tables.team}_match_id
       INNER JOIN ${Tables.team_player} tp
-      on tp.${Tables.team_player}_team_id = t.${Tables.team}_id
+      ON tp.${Tables.team_player}_team_id = t.${Tables.team}_id
       INNER JOIN ${Tables.user} u
       ON u.${Tables.user}_id = tp.${Tables.team_player}_user_id
-      WHERE m.${Tables.match}_status_id = $statusId and  m.${Tables.match}_game_id = $gameId
-    '''));
+      WHERE m.${Tables.match}_id = ?
+      ORDER BY t.${Tables.team}_id ASC, tp.${Tables.team_player}_id ASC
+    ''', [matchId]);
 
     if (maps.isEmpty) return null;
 
-    Map<int, Team> teamMap = {};
+    final Map<int, Team> teamMap = {};
     Match? m;
 
     for (final row in maps) {
@@ -160,14 +258,15 @@ class MatchRepository {
     if (m != null) {
       m.teams = teamMap.values.toList();
 
-      final List<Map<String, dynamic>> scoreMap = (await db.rawQuery('''
-      SELECT ts.* FROM ${Tables.team_score} ts
-      INNER JOIN ${Tables.team} t
-      ON t.${Tables.team}_id = ts.${Tables.team_score}_team_id
-      WHERE t.${Tables.team}_match_id = ${m.id}
-    '''));
-      for (var scoreTable in scoreMap) {
-        var team = m.teams!.firstWhere(
+      final List<Map<String, dynamic>> scoreMap = await db.rawQuery('''
+        SELECT ts.* FROM ${Tables.team_score} ts
+        INNER JOIN ${Tables.team} t
+        ON t.${Tables.team}_id = ts.${Tables.team_score}_team_id
+        WHERE t.${Tables.team}_match_id = ?
+        ORDER BY ts.${Tables.team_score}_created_at ASC, ts.rowid ASC
+      ''', [m.id]);
+      for (final scoreTable in scoreMap) {
+        final team = m.teams!.firstWhere(
             (t) => t.id == scoreTable['${Tables.team_score}_team_id']);
         team.scoreList.add(scoreTable['${Tables.team_score}_score']);
       }

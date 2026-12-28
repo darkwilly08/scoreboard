@@ -150,7 +150,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverAppBar.medium(
+          SliverAppBar(
+            pinned: true,
             automaticallyImplyLeading: false,
             leading: widget.embedded
                 ? null

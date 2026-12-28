@@ -2,21 +2,31 @@ import 'dart:math';
 
 import 'package:anotador/constants/const_variables.dart';
 import 'package:anotador/model/game.dart';
+import 'package:anotador/model/home_summary.dart';
+import 'package:anotador/model/match.dart';
 import 'package:anotador/model/truco/truco_score.dart';
 import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/repositories/game_repository.dart';
+import 'package:anotador/repositories/match_repository.dart';
 import 'package:anotador/utils/app_data.dart';
 import 'package:flutter/material.dart';
 
 class GameController extends ChangeNotifier {
   final GameRepository _gameRepository = GameRepository();
+  final MatchRepository _matchRepository = MatchRepository();
   List<Game>? _games;
   Game? _selectedGame;
   bool? _generalaDenseGrid;
+  Match? _ongoingMatch;
+  LastPlayDaySummary? _lastPlayDaySummary;
 
   List<Game>? get games => _games;
 
   Game? get selectedGame => _selectedGame;
+
+  Match? get ongoingMatch => _ongoingMatch;
+
+  LastPlayDaySummary? get lastPlayDaySummary => _lastPlayDaySummary;
 
   /// Whether the Generala sheet uses the ultra-dense full-grid view (all
   /// players visible without horizontal scrolling).
@@ -182,6 +192,9 @@ class GameController extends ChangeNotifier {
     if (_selectedGame?.id == id) {
       _selectedGame = null;
     }
+    if (_ongoingMatch?.game.id == id) {
+      _ongoingMatch = await _matchRepository.getLatestMatchInProgress();
+    }
 
     notifyListeners();
   }
@@ -193,6 +206,7 @@ class GameController extends ChangeNotifier {
     }
     _games = await _gameRepository.games();
     await _gameRepository.setSummarizedStats(_games!);
+    await _loadHomeSummary();
     // _players!.sort(sortPlayers);
     notifyListeners();
   }
@@ -201,6 +215,12 @@ class GameController extends ChangeNotifier {
     final currentGames = _games;
     if (currentGames == null) return;
     await _gameRepository.setSummarizedStats(currentGames);
+    await _loadHomeSummary();
     notifyListeners();
+  }
+
+  Future<void> _loadHomeSummary() async {
+    _ongoingMatch = await _matchRepository.getLatestMatchInProgress();
+    _lastPlayDaySummary = await _matchRepository.getLastPlayDaySummary();
   }
 }
