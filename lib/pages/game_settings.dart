@@ -3,6 +3,7 @@ import 'package:anotador/design_system/design_system.dart';
 import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/model/game.dart';
 import 'package:anotador/model/generala_game.dart';
+import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/widgets/snackbars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -279,7 +280,8 @@ class _GameSettingsState extends State<GameSettings> {
                     AppSpacing.xl + bottomPadding,
                   ),
                   children: [
-                    _GeneralaLayoutSection(
+                    _LayoutModeSection(
+                      title: l10n.generala_sheet_layout,
                       isDense: gameController.generalaDenseGrid,
                       onChanged: (dense) {
                         HapticFeedback.selectionClick();
@@ -320,6 +322,17 @@ class _GameSettingsState extends State<GameSettings> {
                     onEditStep: _editNpStep,
                     onEditMax: _editNpMax,
                   ),
+                  if (game is! TrucoGame) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    _LayoutModeSection(
+                      title: l10n.board_layout_label,
+                      isDense: gameController.boardDenseGrid,
+                      onChanged: (dense) {
+                        HapticFeedback.selectionClick();
+                        gameController.setBoardDenseGrid(dense);
+                      },
+                    ),
+                  ],
                 ],
               );
             },
@@ -337,12 +350,14 @@ class _GameSettingsState extends State<GameSettings> {
   }
 }
 
-class _GeneralaLayoutSection extends StatelessWidget {
-  const _GeneralaLayoutSection({
+class _LayoutModeSection extends StatelessWidget {
+  const _LayoutModeSection({
+    required this.title,
     required this.isDense,
     required this.onChanged,
   });
 
+  final String title;
   final bool isDense;
   final ValueChanged<bool> onChanged;
 
@@ -355,7 +370,7 @@ class _GeneralaLayoutSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppSectionHeader(title: l10n.generala_sheet_layout),
+        AppSectionHeader(title: title),
         AppSurfaceGroup(
           children: [
             Padding(

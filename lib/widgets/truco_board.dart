@@ -18,9 +18,14 @@ import 'package:provider/provider.dart';
 
 /// Signature tactile fósforo (matchstick) scoreboard column for Truco matches.
 class TrucoBoard extends StatefulWidget {
-  const TrucoBoard({super.key, required this.team});
+  const TrucoBoard({
+    super.key,
+    required this.team,
+    this.audioHelper,
+  });
 
   final Team team;
+  final AudioHelper? audioHelper;
 
   @override
   State<TrucoBoard> createState() => _TrucoBoardState();
@@ -28,16 +33,28 @@ class TrucoBoard extends StatefulWidget {
 
 class _TrucoBoardState extends State<TrucoBoard> {
   late final AudioHelper _audioHelper;
+  late final bool _ownsAudioHelper;
 
   @override
   void initState() {
     super.initState();
-    _audioHelper = AudioHelper();
+    _ownsAudioHelper = widget.audioHelper == null;
+    _audioHelper = widget.audioHelper ?? AudioHelper();
+    if (_ownsAudioHelper) {
+      unawaited(
+        _audioHelper.preload(const [
+          AssetsConstants.pointAdded,
+          AssetsConstants.pointRemoved,
+        ]),
+      );
+    }
   }
 
   @override
   void dispose() {
-    unawaited(_audioHelper.dispose());
+    if (_ownsAudioHelper) {
+      unawaited(_audioHelper.dispose());
+    }
     super.dispose();
   }
 
@@ -49,7 +66,7 @@ class _TrucoBoardState extends State<TrucoBoard> {
     }
   }
 
-  Future<void> _handleAddPoint() async {
+  void _handleAddPoint() {
     final game = widget.team.match?.game;
     if (game == null) return;
     if (widget.team.status.id != TeamStatus.PLAYING ||
@@ -60,22 +77,20 @@ class _TrucoBoardState extends State<TrucoBoard> {
     final controller = context.read<MatchController>();
     HapticFeedback.lightImpact();
     unawaited(_playSound(AssetsConstants.pointAdded));
-    await controller.addResult(widget.team, 1);
-    if (mounted) {
-      setState(() {});
-    }
+    final persistFuture = controller.addResult(widget.team, 1);
+    setState(() {});
+    unawaited(persistFuture);
   }
 
-  Future<void> _handleRemovePoint() async {
+  void _handleRemovePoint() {
     if (widget.team.lastScore <= 0) return;
 
     final controller = context.read<MatchController>();
     HapticFeedback.selectionClick();
     unawaited(_playSound(AssetsConstants.pointRemoved));
-    await controller.removeLatestResult(widget.team);
-    if (mounted) {
-      setState(() {});
-    }
+    final persistFuture = controller.removeLatestResult(widget.team);
+    setState(() {});
+    unawaited(persistFuture);
   }
 
   (String, String) _resolveHalfLabels(AppLocalizations l10n) {
@@ -127,8 +142,10 @@ class _TrucoBoardState extends State<TrucoBoard> {
               color: Colors.transparent,
               child: InkWell(
                 onTap: canAdd ? _handleAddPoint : null,
-                splashColor: scheme.primary.withValues(alpha: 0.10),
-                highlightColor: scheme.primary.withValues(alpha: 0.05),
+                splashFactory: NoSplash.splashFactory,
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                hoverColor: Colors.transparent,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final minNeededHeight =

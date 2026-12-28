@@ -110,7 +110,7 @@ class Team {
     return score >= match!.game.targetScore;
   }
 
-  Future<bool> removeLast() async {
+  bool removeLastSync() {
     if (scoreList.length > 1) {
       scoreList.removeLast();
       status.id = TeamStatus.PLAYING;
@@ -119,7 +119,9 @@ class Team {
     return false;
   }
 
-  Future<bool> addResult(int value) async {
+  Future<bool> removeLast() async => removeLastSync();
+
+  bool addResultSync(int value) {
     bool targetScoreWins = match!.game.targetScoreWins;
 
     int newScore = lastScore + value;
@@ -135,4 +137,6 @@ class Team {
     }
     return false;
   }
+
+  Future<bool> addResult(int value) async => addResultSync(value);
 }

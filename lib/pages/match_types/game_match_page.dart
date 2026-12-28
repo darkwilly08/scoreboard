@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:anotador/constants/const_variables.dart';
 import 'package:anotador/controllers/game_controller.dart';
 import 'package:anotador/controllers/match_controller.dart';
 import 'package:anotador/design_system/components/app_sheets.dart';
@@ -15,6 +17,7 @@ import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/pages/match_types/generala_match_page.dart';
 import 'package:anotador/pages/pick_players_page.dart';
 import 'package:anotador/routes/routes.dart';
+import 'package:anotador/utils/audio_helper.dart';
 import 'package:anotador/widgets/in_game/menu/popup_menu.dart';
 import 'package:anotador/widgets/player_board.dart';
 import 'package:anotador/widgets/quick_score/quick_score_controller.dart';
@@ -36,11 +39,40 @@ class GameMatchScreen extends StatefulWidget {
 
 class _GameMatchScreenState extends State<GameMatchScreen> {
   final QuickScoreCoordinator _quickScoreCoordinator = QuickScoreCoordinator();
+  final AudioHelper _trucoAudioHelper = AudioHelper();
   bool _isExitDialogOpen = false;
+  bool _trucoAudioPreloaded = false;
+
+  void _ensureTrucoAudioPreloaded() {
+    if (_trucoAudioPreloaded) return;
+    _trucoAudioPreloaded = true;
+    unawaited(
+      _trucoAudioHelper.preload(const [
+        AssetsConstants.pointAdded,
+        AssetsConstants.pointRemoved,
+      ]),
+    );
+  }
+
+  bool _resolveBoardDenseGrid(BuildContext context) {
+    try {
+      return context.select<GameController, bool>((c) => c.boardDenseGrid);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _toggleBoardDenseGrid(BuildContext context, bool current) {
+    final gameController = Provider.of<GameController?>(context, listen: false);
+    if (gameController == null) return;
+    HapticFeedback.selectionClick();
+    unawaited(gameController.setBoardDenseGrid(!current));
+  }
 
   @override
   void dispose() {
     _quickScoreCoordinator.cancelAll();
+    unawaited(_trucoAudioHelper.dispose());
     super.dispose();
   }
 
@@ -132,6 +164,9 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
           }
 
           final isTruco = match.game is TrucoGame;
+          if (isTruco) {
+            _ensureTrucoAudioPreloaded();
+          }
           if (match.game is GeneralaGame) {
             return GeneralaMatchScreen(
               key: ValueKey<String>(
@@ -144,6 +179,8 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
           final wonTeam = snapshot.wonTeam;
           final showEndedBanner =
               snapshot.statusId == MatchStatus.ENDED && wonTeam != null;
+          final isDenseBoard = _resolveBoardDenseGrid(context);
+          final showLayoutToggle = !isTruco && teams.length > 3;
 
           return Scaffold(
             appBar: AppBar(
@@ -168,6 +205,19 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
                 ],
               ),
               actions: [
+                if (showLayoutToggle)
+                  IconButton(
+                    tooltip: isDenseBoard
+                        ? l10n.generala_view_scrollable
+                        : l10n.generala_view_full_grid,
+                    icon: Icon(
+                      isDenseBoard
+                          ? LucideIcons.columns3
+                          : LucideIcons.layoutGrid,
+                      size: 20,
+                    ),
+                    onPressed: () => _toggleBoardDenseGrid(context, isDenseBoard),
+                  ),
                 InGamePopupMenu(
                   callback: _handlePopupMenu,
                   skip: isTruco ? 1 : 0,
@@ -214,7 +264,9 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
                     match: match,
                     teams: teams,
                     isTruco: isTruco,
+                    denseGrid: isDenseBoard,
                     quickScoreCoordinator: _quickScoreCoordinator,
+                    trucoAudioHelper: _trucoAudioHelper,
                   ),
                 ),
               ],
@@ -405,13 +457,17 @@ class _ScoreboardArea extends StatelessWidget {
     required this.match,
     required this.teams,
     required this.isTruco,
+    required this.denseGrid,
     required this.quickScoreCoordinator,
+    required this.trucoAudioHelper,
   });
 
   final Match match;
   final List<Team> teams;
   final bool isTruco;
+  final bool denseGrid;
   final QuickScoreCoordinator quickScoreCoordinator;
+  final AudioHelper trucoAudioHelper;
 
   Key _teamKey(Team team, int index) {
     return ValueKey<String>(
@@ -419,14 +475,19 @@ class _ScoreboardArea extends StatelessWidget {
     );
   }
 
-  Widget _buildBoard(Team team, int index) {
+  Widget _buildBoard(Team team, int index, {bool dense = false}) {
     final key = _teamKey(team, index);
     return isTruco
-        ? TrucoBoard(key: key, team: team)
+        ? TrucoBoard(
+            key: key,
+            team: team,
+            audioHelper: trucoAudioHelper,
+          )
         : TeamBoard(
             key: key,
             team: team,
             quickScoreCoordinator: quickScoreCoordinator,
+            dense: dense,
           );
   }
 
@@ -450,14 +511,15 @@ class _ScoreboardArea extends StatelessWidget {
       );
     }
 
-    if (teams.length <= 3) {
+    if (teams.length <= 3 || (denseGrid && !isTruco)) {
+      final useDense = denseGrid && !isTruco && teams.length > 3;
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (int i = 0; i < teams.length; i++) ...[
             if (i > 0)
               VerticalDivider(width: 1, thickness: 1, color: dividerColor),
-            Expanded(child: _buildBoard(teams[i], i)),
+            Expanded(child: _buildBoard(teams[i], i, dense: useDense)),
           ],
         ],
       );

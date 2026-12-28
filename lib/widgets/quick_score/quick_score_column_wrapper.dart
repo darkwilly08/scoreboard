@@ -348,6 +348,8 @@ class _QuickScoreColumnWrapperState extends State<QuickScoreColumnWrapper>
                       final scale = 1.0 - (0.20 * t);
 
                       return Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
                         child: Transform.translate(
                           offset: Offset(0, offsetY),
                           child: Transform.scale(
@@ -374,7 +376,8 @@ class _QuickScoreColumnWrapperState extends State<QuickScoreColumnWrapper>
                             ),
                           ),
                         ),
-                      );
+                      ),
+                    );
                     },
                   ),
                 ),
@@ -462,29 +465,35 @@ class _TapZonePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xxs + 1,
-      ),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: AppRadius.chip,
-        border: Border.all(color: borderColor, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: iconColor),
-          const SizedBox(width: 2),
-          Text(
-            label,
-            style: textTheme.labelMedium?.tabular.copyWith(
-              color: labelColor,
-              fontWeight: FontWeight.w700,
-            ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xxs + 1,
           ),
-        ],
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: AppRadius.chip,
+            border: Border.all(color: borderColor, width: 1),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 14, color: iconColor),
+              const SizedBox(width: 2),
+              Text(
+                label,
+                style: textTheme.labelMedium?.tabular.copyWith(
+                  color: labelColor,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -520,10 +529,12 @@ class _PendingScoreBadge extends StatelessWidget {
     final showTierChip = isScrubbing && activeTierStep > baseStep;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           if (isScrubbing)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xxs),
@@ -628,7 +639,8 @@ class _PendingScoreBadge extends StatelessWidget {
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.62),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

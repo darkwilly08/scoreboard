@@ -20,6 +20,7 @@ class GameTitle extends StatelessWidget {
     this.progress,
     this.isDangerProgress = false,
     this.scorePulseListenable,
+    this.dense = false,
   });
 
   final String teamName;
@@ -31,6 +32,7 @@ class GameTitle extends StatelessWidget {
   final double? progress;
   final bool isDangerProgress;
   final ValueListenable<int>? scorePulseListenable;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -64,12 +66,19 @@ class GameTitle extends StatelessWidget {
           ),
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xs,
-        AppSpacing.sm,
-        AppSpacing.xs,
-        AppSpacing.sm,
-      ),
+      padding: dense
+          ? const EdgeInsets.fromLTRB(
+              2,
+              AppSpacing.xs,
+              2,
+              AppSpacing.xs,
+            )
+          : const EdgeInsets.fromLTRB(
+              AppSpacing.xs,
+              AppSpacing.sm,
+              AppSpacing.xs,
+              AppSpacing.sm,
+            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -80,17 +89,17 @@ class GameTitle extends StatelessWidget {
               if (isWon) ...[
                 Icon(
                   LucideIcons.trophy,
-                  size: 14,
+                  size: dense ? 11 : 14,
                   color: scheme.primary,
                 ),
-                const SizedBox(width: AppSpacing.xxs),
+                SizedBox(width: dense ? 2 : AppSpacing.xxs),
               ] else if (isLost) ...[
                 Icon(
                   LucideIcons.ban,
-                  size: 14,
+                  size: dense ? 11 : 14,
                   color: scheme.error,
                 ),
-                const SizedBox(width: AppSpacing.xxs),
+                SizedBox(width: dense ? 2 : AppSpacing.xxs),
               ],
               Flexible(
                 child: Text(
@@ -98,7 +107,8 @@ class GameTitle extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: textTheme.titleSmall?.copyWith(
+                  style: (dense ? textTheme.labelSmall : textTheme.titleSmall)
+                      ?.copyWith(
                     color: isWon
                         ? scheme.onPrimaryContainer
                         : isLost
@@ -150,6 +160,7 @@ class GameTitle extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             _ScoreProgressBar(
               progress: progress!.clamp(0.0, 1.0),
+              dense: dense,
               fillColor: isLost
                   ? scheme.error
                   : isWon
@@ -302,10 +313,12 @@ class _ScoreProgressBar extends StatelessWidget {
   const _ScoreProgressBar({
     required this.progress,
     required this.fillColor,
+    this.dense = false,
   });
 
   final double progress;
   final Color fillColor;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +326,7 @@ class _ScoreProgressBar extends StatelessWidget {
     final duration = AppMotion.durationOf(context, AppMotion.medium);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      padding: EdgeInsets.symmetric(horizontal: dense ? 3 : AppSpacing.xs),
       child: ClipRRect(
         borderRadius: AppRadius.chip,
         child: SizedBox(
