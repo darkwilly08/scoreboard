@@ -17,16 +17,16 @@ void main() {
   });
 
   group('SettingsController', () {
-    test('defaults requireLongPressForQuickScore to true and persists updates',
+    test('defaults requireLongPressForQuickScore to false and persists updates',
         () async {
       final controller = SettingsController();
-      expect(controller.requireLongPressForQuickScore, isTrue);
-
-      await controller.setRequireLongPressForQuickScore(false);
       expect(controller.requireLongPressForQuickScore, isFalse);
 
+      await controller.setRequireLongPressForQuickScore(true);
+      expect(controller.requireLongPressForQuickScore, isTrue);
+
       final reloaded = SettingsController();
-      expect(reloaded.requireLongPressForQuickScore, isFalse);
+      expect(reloaded.requireLongPressForQuickScore, isTrue);
     });
   });
 
@@ -119,6 +119,8 @@ void main() {
       await gesture.up();
       await tester.pump();
       expect(controller.isScrubbing, isFalse);
+      expect(controller.isTimerRunning, isFalse);
+      await tester.pump(kQuickScoreTimerStartDebounce);
       expect(controller.isTimerRunning, isTrue);
 
       // Tap upper half (+50 -> +150).
@@ -134,8 +136,8 @@ void main() {
       expect(controller.pendingPoints, 100);
       expect(find.text('+100'), findsOneWidget);
 
-      // Wait for auto-commit timer (1.8s).
-      await tester.pump(const Duration(milliseconds: 1900));
+      // Wait for debounce (250ms) + auto-commit timer (1.8s).
+      await tester.pump(const Duration(milliseconds: 2150));
       expect(committed, [100]);
       expect(controller.isActive, isFalse);
     });
@@ -177,7 +179,7 @@ void main() {
       expect(controller.pendingPoints, 10);
       expect(find.text('+10'), findsOneWidget);
 
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(milliseconds: 2150));
       expect(committed, [10]);
     });
 
@@ -215,7 +217,7 @@ void main() {
       await tester.tap(find.byType(QuickScoreColumnWrapper));
       await tester.pump();
       expect(controller.pendingPoints, 10);
-      expect(controller.isTimerRunning, isTrue);
+      expect(controller.isTimerRunning, isFalse);
 
       // Immediately drag upward WITHOUT waiting 300ms.
       final center = tester.getCenter(find.byType(QuickScoreColumnWrapper));
@@ -230,10 +232,12 @@ void main() {
       await gesture.up();
       await tester.pump();
       expect(controller.isScrubbing, isFalse);
+      expect(controller.isTimerRunning, isFalse);
+      await tester.pump(kQuickScoreTimerStartDebounce);
       expect(controller.isTimerRunning, isTrue);
 
       final expected = controller.pendingPoints;
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(milliseconds: 2150));
       expect(committed, [expected]);
     });
 
@@ -290,7 +294,7 @@ void main() {
       expect(controller.pendingPoints, greaterThan(0));
 
       await gesture.up();
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(milliseconds: 2150));
       expect(committed, isNotEmpty);
     });
 
@@ -342,7 +346,7 @@ void main() {
       expect(controller.pendingPoints, 100);
 
       await second.up();
-      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pump(const Duration(milliseconds: 2150));
       expect(committed, [100]);
     });
   });

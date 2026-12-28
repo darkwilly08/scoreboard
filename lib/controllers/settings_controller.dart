@@ -17,7 +17,7 @@ class SettingsController extends ChangeNotifier {
   void _initFromSharedPreferences() {
     _requireLongPressForQuickScore = AppData.sharedPreferences
             .getBool(PreferenceKeys.requireLongPressForQuickScoreKey) ??
-        true;
+        false;
   }
 
   Future<void> setRequireLongPressForQuickScore(bool value) async {
