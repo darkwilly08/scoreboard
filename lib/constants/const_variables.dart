@@ -56,6 +56,7 @@ class PreferenceKeys {
   static const String languageKey = "lang";
   static const String darkModeKey = "darkMode";
   static const String ownerReadyKey = "ownerReady";
+  static const String generalaDenseGridKey = "generalaDenseGrid";
 }
 
 class AssetsConstants {

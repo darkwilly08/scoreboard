@@ -4,6 +4,7 @@ import 'package:anotador/controllers/game_controller.dart';
 import 'package:anotador/design_system/design_system.dart';
 import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/model/game.dart';
+import 'package:anotador/model/generala_game.dart';
 import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/routes/routes.dart';
 import 'package:anotador/widgets/snackbars.dart';
@@ -313,14 +314,25 @@ class _GameCard extends StatelessWidget {
     final isDark = scheme.brightness == Brightness.dark;
 
     final isTruco = game is TrucoGame;
+    final isGenerala = game is GeneralaGame;
     final totalPlayed = game.won + game.lost;
     final winRate = totalPlayed > 0 ? game.won / totalPlayed : 0.0;
 
-    final badgeBg =
-        isTruco ? scheme.tertiaryContainer : scheme.primaryContainer;
-    final badgeFg =
-        isTruco ? scheme.onTertiaryContainer : scheme.onPrimaryContainer;
-    final badgeIcon = isTruco ? LucideIcons.flame : LucideIcons.dices;
+    final badgeBg = isTruco
+        ? scheme.tertiaryContainer
+        : isGenerala
+            ? scheme.secondaryContainer
+            : scheme.primaryContainer;
+    final badgeFg = isTruco
+        ? scheme.onTertiaryContainer
+        : isGenerala
+            ? scheme.onSecondaryContainer
+            : scheme.onPrimaryContainer;
+    final badgeIcon = isTruco
+        ? LucideIcons.flame
+        : isGenerala
+            ? LucideIcons.dice5
+            : LucideIcons.dices;
 
     final ruleLabel = _buildRuleLabel(game, l10n);
 
@@ -450,6 +462,9 @@ class _GameCard extends StatelessWidget {
   }
 
   String _buildRuleLabel(Game game, AppLocalizations l10n) {
+    if (game is GeneralaGame) {
+      return l10n.generala_rule_summary;
+    }
     if (game is TrucoGame) {
       if (game.twoHalves) {
         return '${game.targetScore} · ${l10n.bad_plus_good}';

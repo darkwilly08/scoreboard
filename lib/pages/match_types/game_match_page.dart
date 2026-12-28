@@ -4,12 +4,14 @@ import 'package:anotador/controllers/match_controller.dart';
 import 'package:anotador/design_system/components/app_sheets.dart';
 import 'package:anotador/design_system/tokens.dart';
 import 'package:anotador/l10n/app_localizations.dart';
+import 'package:anotador/model/generala_game.dart';
 import 'package:anotador/model/in_game/menu/choice.dart';
 import 'package:anotador/model/match.dart';
 import 'package:anotador/model/match_status.dart';
 import 'package:anotador/model/team.dart';
 import 'package:anotador/model/team_status.dart';
 import 'package:anotador/model/truco_game.dart';
+import 'package:anotador/pages/match_types/generala_match_page.dart';
 import 'package:anotador/pages/pick_players_page.dart';
 import 'package:anotador/routes/routes.dart';
 import 'package:anotador/widgets/in_game/menu/popup_menu.dart';
@@ -118,6 +120,14 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
           }
 
           final isTruco = match.game is TrucoGame;
+          if (match.game is GeneralaGame) {
+            return GeneralaMatchScreen(
+              key: ValueKey<String>(
+                'generala-${match.id ?? identityHashCode(match)}',
+              ),
+              match: match,
+            );
+          }
           final teams = match.teams ?? const <Team>[];
           final wonTeam = snapshot.wonTeam;
           final showEndedBanner =
