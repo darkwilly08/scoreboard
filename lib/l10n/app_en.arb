@@ -354,5 +354,61 @@
   "home_win_short": "W",
   "home_loss_short": "L",
   "home_welcome_title": "Ready to keep score?",
-  "home_welcome_subtitle": "Pick a game below or create your own."
+  "home_welcome_subtitle": "Pick a game below or create your own.",
+  "home_create_custom_game_title": "Create custom game",
+  "home_create_custom_game_subtitle": "Set your own rules & target score",
+  "home_phrase_undefeated_1": "Undefeated ({won}/{total}). Anyone else?",
+  "@home_phrase_undefeated_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "3" },
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+  "home_phrase_undefeated_2": "Clean sweep. Too easy.",
+  "home_phrase_undefeated_3": "Unstoppable. Who’s next?",
+  "home_phrase_majority_win_1": "Solid run — won {won} of {total}.",
+  "@home_phrase_majority_win_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "3" },
+      "total": { "type": "int", "example": "4" }
+    }
+  },
+  "home_phrase_majority_win_2": "On a roll ({won}/{total}). Keep it going?",
+  "@home_phrase_majority_win_2": {
+    "placeholders": {
+      "won": { "type": "int", "example": "3" },
+      "total": { "type": "int", "example": "4" }
+    }
+  },
+  "home_phrase_majority_win_3": "Good session. Rematch?",
+  "home_phrase_even_1": "Neck and neck ({won}/{total}). Tiebreaker?",
+  "@home_phrase_even_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "2" },
+      "total": { "type": "int", "example": "4" }
+    }
+  },
+  "home_phrase_even_2": "Dead even. Time to settle it.",
+  "home_phrase_even_3": "Split the room. One more?",
+  "home_phrase_majority_loss_1": "Rough one ({won}/{total}). Rematch?",
+  "@home_phrase_majority_loss_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "1" },
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+  "home_phrase_majority_loss_2": "Tough crowd. Ready to bounce back?",
+  "home_phrase_majority_loss_3": "Could've gone better. Run it back?",
+  "home_phrase_winless_1": "We don't talk about this session.",
+  "home_phrase_winless_2": "0 for {total}. Nowhere to go but up.",
+  "@home_phrase_winless_2": {
+    "placeholders": {
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+  "home_phrase_winless_3": "Ouch. Immediate rematch required.",
+  "home_phrase_single_win_1": "One and done. Clean win.",
+  "home_phrase_single_win_2": "Quick win. Ready for round two?",
+  "home_phrase_single_loss_1": "That was just a warm-up, right?",
+  "home_phrase_single_loss_2": "Doesn't count. Run it back."
 }

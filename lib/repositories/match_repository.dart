@@ -185,6 +185,7 @@ class MatchRepository {
       if (endAtRaw == null) continue;
       records.add(
         DayMatchRecord(
+          matchId: row['match_id'] as int?,
           gameId: row['game_id'] as int,
           gameName: row['game_name'] as String,
           gameTypeId: row['game_type_id'] as int,

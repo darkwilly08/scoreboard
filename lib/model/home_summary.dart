@@ -3,6 +3,7 @@ import 'package:anotador/model/team_status.dart';
 /// Raw ended-match row belonging to the most recent day with finished matches.
 class DayMatchRecord {
   const DayMatchRecord({
+    this.matchId,
     required this.gameId,
     required this.gameName,
     required this.gameTypeId,
@@ -10,6 +11,7 @@ class DayMatchRecord {
     this.ownerStatusId,
   });
 
+  final int? matchId;
   final int gameId;
   final String gameName;
   final int gameTypeId;
@@ -50,6 +52,7 @@ class LastPlayDaySummary {
     required this.games,
     required this.lastGameId,
     required this.lastGameName,
+    this.lastMatchId,
   });
 
   final DateTime date;
@@ -59,8 +62,16 @@ class LastPlayDaySummary {
   final List<GameDayBreakdown> games;
   final int lastGameId;
   final String lastGameName;
+  final int? lastMatchId;
 
   int get ownerMatches => totalWon + totalLost;
+
+  /// Deterministic seed based on the latest match ID (falling back to date)
+  /// so dynamic copy stays stable across tab switches.
+  int get sessionSeed {
+    final seed = lastMatchId ?? (date.year * 10000 + date.month * 100 + date.day);
+    return seed.abs();
+  }
 
   /// Builds a [LastPlayDaySummary] from [records] sorted newest-first.
   static LastPlayDaySummary? fromMatchRecords(List<DayMatchRecord> records) {
@@ -113,6 +124,7 @@ class LastPlayDaySummary {
       games: sorted.map((acc) => acc.toBreakdown()).toList(growable: false),
       lastGameId: latest.gameId,
       lastGameName: latest.gameName,
+      lastMatchId: latest.matchId,
     );
   }
 }

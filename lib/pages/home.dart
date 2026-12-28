@@ -22,11 +22,11 @@ class _HomeScreenState extends State<HomeScreen> {
   static const double _railBreakpoint = 600.0;
   static const double _extendedRailBreakpoint = 900.0;
 
-  static const List<Widget> _pages = <Widget>[
-    GameListScreen(),
-    RawTablePage(embedded: true),
-    UsersScreen(embedded: true),
-    SettingsScreen(embedded: true),
+  late final List<Widget> _pages = <Widget>[
+    GameListScreen(onOpenHistory: () => _onDestinationSelected(1)),
+    const RawTablePage(embedded: true),
+    const UsersScreen(embedded: true),
+    const SettingsScreen(embedded: true),
   ];
 
   int _selectedIndex = 0;

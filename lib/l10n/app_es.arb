@@ -354,5 +354,61 @@
   "home_win_short": "G",
   "home_loss_short": "P",
   "home_welcome_title": "¿A qué jugamos hoy?",
-  "home_welcome_subtitle": "Elegí un juego de la lista o creá el tuyo."
+  "home_welcome_subtitle": "Elegí un juego de la lista o creá el tuyo.",
+  "home_create_custom_game_title": "Crear juego personalizado",
+  "home_create_custom_game_subtitle": "Definí tus reglas y puntaje objetivo",
+  "home_phrase_undefeated_1": "Barrida total ({won} de {total}). A otra cosa.",
+  "@home_phrase_undefeated_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "3" },
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+  "home_phrase_undefeated_2": "Invicto. ¿Alguien que haga frente?",
+  "home_phrase_undefeated_3": "No dejaste ni las migas.",
+  "home_phrase_majority_win_1": "Afuera las excusas: {won} de {total} adentro.",
+  "@home_phrase_majority_win_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "3" },
+      "total": { "type": "int", "example": "4" }
+    }
+  },
+  "home_phrase_majority_win_2": "Buena cosecha ({won} de {total}). Se picó.",
+  "@home_phrase_majority_win_2": {
+    "placeholders": {
+      "won": { "type": "int", "example": "3" },
+      "total": { "type": "int", "example": "4" }
+    }
+  },
+  "home_phrase_majority_win_3": "Salió redonda la jornada.",
+  "home_phrase_even_1": "Palo y palo ({won} de {total}). Falta el desempate.",
+  "@home_phrase_even_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "2" },
+      "total": { "type": "int", "example": "4" }
+    }
+  },
+  "home_phrase_even_2": "Ni para vos ni para mí. ¿Revancha?",
+  "home_phrase_even_3": "Tablas. Esto no puede quedar así.",
+  "home_phrase_majority_loss_1": "Dura la mano ({won} de {total}). ¿Revancha?",
+  "@home_phrase_majority_loss_1": {
+    "placeholders": {
+      "won": { "type": "int", "example": "1" },
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+  "home_phrase_majority_loss_2": "Al menos zafaste del zapatero.",
+  "home_phrase_majority_loss_3": "Jornada cuesta arriba. A levantar.",
+  "home_phrase_winless_1": "De esta sesión no se habla.",
+  "home_phrase_winless_2": "Cero de {total}. La próxima sale, tranquilo.",
+  "@home_phrase_winless_2": {
+    "placeholders": {
+      "total": { "type": "int", "example": "3" }
+    }
+  },
+  "home_phrase_winless_3": "Hoy tocó pagar el asado.",
+  "home_phrase_single_win_1": "Una y adentro. Eficacia pura.",
+  "home_phrase_single_win_2": "Cortita y al pie: victoria.",
+  "home_phrase_single_loss_1": "Esa fue de calentamiento, ¿no?",
+  "home_phrase_single_loss_2": "Una sola no cuenta. Revancha."
 }
