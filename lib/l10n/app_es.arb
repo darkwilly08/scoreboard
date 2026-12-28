@@ -266,5 +266,93 @@
   "quick_score_section": "Carga rápida",
   "require_long_press_title": "Mantener presionado para cargar",
   "require_long_press_subtitle_on": "Mantené presionada una columna (~300 ms) para deslizar y sumar o restar puntos",
-  "require_long_press_subtitle_off": "Tocá para sumar el paso base y luego seguí tocando o deslizá al instante; mantené presionado si preferís deslizar directo"
+  "require_long_press_subtitle_off": "Tocá para sumar el paso base y luego seguí tocando o deslizá al instante; mantené presionado si preferís deslizar directo",
+  "home_in_progress_label": "Partida en curso",
+  "home_resume_match": "Reanudar",
+  "home_last_session_label": "Última jornada · {date}",
+  "@home_last_session_label": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Ayer"
+      }
+    }
+  },
+  "home_date_today": "Hoy",
+  "home_date_yesterday": "Ayer",
+  "home_day_single_won": "Ganaste en {game}",
+  "@home_day_single_won": {
+    "placeholders": {
+      "game": {
+        "type": "String",
+        "example": "Generala"
+      }
+    }
+  },
+  "home_day_single_lost": "Perdiste en {game}",
+  "@home_day_single_lost": {
+    "placeholders": {
+      "game": {
+        "type": "String",
+        "example": "Truco"
+      }
+    }
+  },
+  "home_day_single_played": "1 partida de {game}",
+  "@home_day_single_played": {
+    "placeholders": {
+      "game": {
+        "type": "String",
+        "example": "Uno"
+      }
+    }
+  },
+  "home_day_undefeated": "¡Invicto! {won} de {total} ganadas",
+  "@home_day_undefeated": {
+    "placeholders": {
+      "won": {
+        "type": "int",
+        "example": "4"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "home_day_winless": "0 de {total} — pide revancha",
+  "@home_day_winless": {
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "home_day_mixed": "Ganaste {won} de {total}",
+  "@home_day_mixed": {
+    "placeholders": {
+      "won": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "home_day_played_only": "{total} partidas jugadas",
+  "@home_day_played_only": {
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "home_win_short": "G",
+  "home_loss_short": "P",
+  "home_welcome_title": "¿A qué jugamos hoy?",
+  "home_welcome_subtitle": "Elegí un juego de la lista o creá el tuyo."
 }

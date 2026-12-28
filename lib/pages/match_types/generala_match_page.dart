@@ -181,6 +181,7 @@ class _GeneralaMatchScreenState extends State<GeneralaMatchScreen> {
         cancelLabel: l10n.cancel,
       );
       if (confirmed == true && mounted) {
+        _maybeReadGameController()?.refreshStats();
         Navigator.pop(context);
       }
     } finally {

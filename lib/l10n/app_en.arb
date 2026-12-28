@@ -266,5 +266,93 @@
   "quick_score_section": "Quick scoring",
   "require_long_press_title": "Require long press",
   "require_long_press_subtitle_on": "Long press a column (~300 ms) to scrub up or down for points",
-  "require_long_press_subtitle_off": "Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime"
+  "require_long_press_subtitle_off": "Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime",
+  "home_in_progress_label": "Match in progress",
+  "home_resume_match": "Resume",
+  "home_last_session_label": "Last session · {date}",
+  "@home_last_session_label": {
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Yesterday"
+      }
+    }
+  },
+  "home_date_today": "Today",
+  "home_date_yesterday": "Yesterday",
+  "home_day_single_won": "You won at {game}",
+  "@home_day_single_won": {
+    "placeholders": {
+      "game": {
+        "type": "String",
+        "example": "Generala"
+      }
+    }
+  },
+  "home_day_single_lost": "You lost at {game}",
+  "@home_day_single_lost": {
+    "placeholders": {
+      "game": {
+        "type": "String",
+        "example": "Truco"
+      }
+    }
+  },
+  "home_day_single_played": "1 match of {game}",
+  "@home_day_single_played": {
+    "placeholders": {
+      "game": {
+        "type": "String",
+        "example": "Uno"
+      }
+    }
+  },
+  "home_day_undefeated": "Undefeated! {won} of {total} won",
+  "@home_day_undefeated": {
+    "placeholders": {
+      "won": {
+        "type": "int",
+        "example": "4"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "home_day_winless": "0 of {total} — time for a rematch",
+  "@home_day_winless": {
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "home_day_mixed": "You won {won} of {total}",
+  "@home_day_mixed": {
+    "placeholders": {
+      "won": {
+        "type": "int",
+        "example": "3"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "home_day_played_only": "{total} matches played",
+  "@home_day_played_only": {
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "home_win_short": "W",
+  "home_loss_short": "L",
+  "home_welcome_title": "Ready to keep score?",
+  "home_welcome_subtitle": "Pick a game below or create your own."
 }

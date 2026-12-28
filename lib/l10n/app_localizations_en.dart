@@ -506,4 +506,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get require_long_press_subtitle_off =>
       'Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime';
+
+  @override
+  String get home_in_progress_label => 'Match in progress';
+
+  @override
+  String get home_resume_match => 'Resume';
+
+  @override
+  String home_last_session_label(String date) {
+    return 'Last session · $date';
+  }
+
+  @override
+  String get home_date_today => 'Today';
+
+  @override
+  String get home_date_yesterday => 'Yesterday';
+
+  @override
+  String home_day_single_won(String game) {
+    return 'You won at $game';
+  }
+
+  @override
+  String home_day_single_lost(String game) {
+    return 'You lost at $game';
+  }
+
+  @override
+  String home_day_single_played(String game) {
+    return '1 match of $game';
+  }
+
+  @override
+  String home_day_undefeated(int won, int total) {
+    return 'Undefeated! $won of $total won';
+  }
+
+  @override
+  String home_day_winless(int total) {
+    return '0 of $total — time for a rematch';
+  }
+
+  @override
+  String home_day_mixed(int won, int total) {
+    return 'You won $won of $total';
+  }
+
+  @override
+  String home_day_played_only(int total) {
+    return '$total matches played';
+  }
+
+  @override
+  String get home_win_short => 'W';
+
+  @override
+  String get home_loss_short => 'L';
+
+  @override
+  String get home_welcome_title => 'Ready to keep score?';
+
+  @override
+  String get home_welcome_subtitle => 'Pick a game below or create your own.';
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:anotador/controllers/game_controller.dart';
 import 'package:anotador/controllers/match_controller.dart';
 import 'package:anotador/design_system/components/app_sheets.dart';
 import 'package:anotador/design_system/tokens.dart';
@@ -57,6 +58,7 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
       );
       if (confirmed == true && mounted) {
         _quickScoreCoordinator.cancelAll();
+        Provider.of<GameController?>(context, listen: false)?.refreshStats();
         Navigator.pop(context);
       }
     } finally {

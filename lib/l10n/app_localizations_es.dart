@@ -506,4 +506,69 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get require_long_press_subtitle_off =>
       'Tocá para sumar el paso base y luego seguí tocando o deslizá al instante; mantené presionado si preferís deslizar directo';
+
+  @override
+  String get home_in_progress_label => 'Partida en curso';
+
+  @override
+  String get home_resume_match => 'Reanudar';
+
+  @override
+  String home_last_session_label(String date) {
+    return 'Última jornada · $date';
+  }
+
+  @override
+  String get home_date_today => 'Hoy';
+
+  @override
+  String get home_date_yesterday => 'Ayer';
+
+  @override
+  String home_day_single_won(String game) {
+    return 'Ganaste en $game';
+  }
+
+  @override
+  String home_day_single_lost(String game) {
+    return 'Perdiste en $game';
+  }
+
+  @override
+  String home_day_single_played(String game) {
+    return '1 partida de $game';
+  }
+
+  @override
+  String home_day_undefeated(int won, int total) {
+    return '¡Invicto! $won de $total ganadas';
+  }
+
+  @override
+  String home_day_winless(int total) {
+    return '0 de $total — pide revancha';
+  }
+
+  @override
+  String home_day_mixed(int won, int total) {
+    return 'Ganaste $won de $total';
+  }
+
+  @override
+  String home_day_played_only(int total) {
+    return '$total partidas jugadas';
+  }
+
+  @override
+  String get home_win_short => 'G';
+
+  @override
+  String get home_loss_short => 'P';
+
+  @override
+  String get home_welcome_title => '¿A qué jugamos hoy?';
+
+  @override
+  String get home_welcome_subtitle =>
+      'Elegí un juego de la lista o creá el tuyo.';
 }

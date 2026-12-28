@@ -16,7 +16,8 @@ class BoardPage extends StatelessWidget {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverAppBar.medium(
+          SliverAppBar(
+            pinned: true,
             automaticallyImplyLeading: false,
             leading: canPop
                 ? IconButton(

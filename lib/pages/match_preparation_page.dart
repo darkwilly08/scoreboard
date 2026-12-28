@@ -395,7 +395,6 @@ class _MatchPreparationScreenState extends State<MatchPreparationScreen>
         ),
         title: _PreparationHeaderTitle(
           fallbackName: widget.selectedGame.name,
-          badgeLabel: l10n.new_match,
         ),
         actions: [
           if (!isTruco)
@@ -514,54 +513,23 @@ class _MatchPreparationScreenState extends State<MatchPreparationScreen>
 class _PreparationHeaderTitle extends StatelessWidget {
   const _PreparationHeaderTitle({
     required this.fallbackName,
-    required this.badgeLabel,
   });
 
   final String fallbackName;
-  final String badgeLabel;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     return Selector<GameController, String>(
       selector: (_, controller) =>
           controller.selectedGame?.name ?? fallbackName,
       builder: (context, gameName, _) {
-        return Row(
-          children: [
-            Flexible(
-              child: Text(
-                gameName,
-                style: textTheme.titleLarge,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 112),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs + 2,
-                  vertical: AppSpacing.xxs,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHigh,
-                  borderRadius: AppRadius.chip,
-                ),
-                child: Text(
-                  badgeLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ),
-          ],
+        return Text(
+          gameName,
+          style: textTheme.titleLarge,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         );
       },
     );
