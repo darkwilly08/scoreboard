@@ -197,5 +197,69 @@
         "example": "Uno"
       }
     }
-  }
+  },
+  "generala_rule_summary": "11 categories · Sheet",
+  "generala_category_header": "Play",
+  "generala_escalera": "Straight",
+  "generala_full": "Full",
+  "generala_poker": "Poker",
+  "generala_generala": "Generala",
+  "generala_doble": "Double",
+  "generala_servida_short": "S",
+  "generala_servida_label": "First roll",
+  "generala_crossed_label": "Crossed out",
+  "generala_empty_label": "Empty",
+  "generala_undo": "Undo",
+  "generala_round": "R{current}/{total}",
+  "@generala_round": {
+    "placeholders": {
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "11"
+      }
+    }
+  },
+  "generala_servida_title": "Generala Servida!",
+  "generala_servida_subtitle": "{name} won instantly on first roll",
+  "@generala_servida_subtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Willy"
+      }
+    }
+  },
+  "generala_finished_title": "Match finished",
+  "generala_tie_subtitle": "Tie for first place",
+  "generala_winner_subtitle": "{name} wins",
+  "@generala_winner_subtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Willy"
+      }
+    }
+  },
+  "generala_new_game": "New match",
+  "generala_keep_playing": "Keep playing",
+  "generala_rematch": "Rematch",
+  "generala_view_sheet": "View sheet",
+  "generala_quick_hint": "Tap to cycle · Hold to cross out",
+  "generala_active_turn": "{name}'s turn",
+  "@generala_active_turn": {
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Willy"
+      }
+    }
+  },
+  "generala_sheet_layout": "Sheet layout",
+  "generala_view_scrollable": "Scroll",
+  "generala_view_full_grid": "Full grid",
+  "generala_dense_subtitle": "Show all players at once without horizontal scrolling"
 }

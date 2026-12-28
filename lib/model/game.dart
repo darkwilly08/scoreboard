@@ -1,4 +1,5 @@
 import 'package:anotador/model/game_type.dart';
+import 'package:anotador/model/generala_game.dart';
 import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/repositories/tables.dart';
 
@@ -71,6 +72,8 @@ class Game {
             isDeleted: (json['${Tables.game}_is_deleted'] ?? 0) > 0);
       case GameType.TRUCO:
         return TrucoGame.fromJson(json);
+      case GameType.GENERALA:
+        return GeneralaGame.fromJson(json);
       default:
         throw Exception("game type not valid");
     }

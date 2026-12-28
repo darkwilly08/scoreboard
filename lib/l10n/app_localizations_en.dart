@@ -396,4 +396,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String game_deleted_success(String name) {
     return '$name deleted';
   }
+
+  @override
+  String get generala_rule_summary => '11 categories · Sheet';
+
+  @override
+  String get generala_category_header => 'Play';
+
+  @override
+  String get generala_escalera => 'Straight';
+
+  @override
+  String get generala_full => 'Full';
+
+  @override
+  String get generala_poker => 'Poker';
+
+  @override
+  String get generala_generala => 'Generala';
+
+  @override
+  String get generala_doble => 'Double';
+
+  @override
+  String get generala_servida_short => 'S';
+
+  @override
+  String get generala_servida_label => 'First roll';
+
+  @override
+  String get generala_crossed_label => 'Crossed out';
+
+  @override
+  String get generala_empty_label => 'Empty';
+
+  @override
+  String get generala_undo => 'Undo';
+
+  @override
+  String generala_round(int current, int total) {
+    return 'R$current/$total';
+  }
+
+  @override
+  String get generala_servida_title => 'Generala Servida!';
+
+  @override
+  String generala_servida_subtitle(String name) {
+    return '$name won instantly on first roll';
+  }
+
+  @override
+  String get generala_finished_title => 'Match finished';
+
+  @override
+  String get generala_tie_subtitle => 'Tie for first place';
+
+  @override
+  String generala_winner_subtitle(String name) {
+    return '$name wins';
+  }
+
+  @override
+  String get generala_new_game => 'New match';
+
+  @override
+  String get generala_keep_playing => 'Keep playing';
+
+  @override
+  String get generala_rematch => 'Rematch';
+
+  @override
+  String get generala_view_sheet => 'View sheet';
+
+  @override
+  String get generala_quick_hint => 'Tap to cycle · Hold to cross out';
+
+  @override
+  String generala_active_turn(String name) {
+    return '$name\'s turn';
+  }
+
+  @override
+  String get generala_sheet_layout => 'Sheet layout';
+
+  @override
+  String get generala_view_scrollable => 'Scroll';
+
+  @override
+  String get generala_view_full_grid => 'Full grid';
+
+  @override
+  String get generala_dense_subtitle =>
+      'Show all players at once without horizontal scrolling';
 }

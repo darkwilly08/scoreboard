@@ -1,19 +1,47 @@
 import 'dart:math';
 
+import 'package:anotador/constants/const_variables.dart';
 import 'package:anotador/model/game.dart';
 import 'package:anotador/model/truco/truco_score.dart';
 import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/repositories/game_repository.dart';
+import 'package:anotador/utils/app_data.dart';
 import 'package:flutter/material.dart';
 
 class GameController extends ChangeNotifier {
   final GameRepository _gameRepository = GameRepository();
   List<Game>? _games;
   Game? _selectedGame;
+  bool? _generalaDenseGrid;
 
   List<Game>? get games => _games;
 
   Game? get selectedGame => _selectedGame;
+
+  /// Whether the Generala sheet uses the ultra-dense full-grid view (all
+  /// players visible without horizontal scrolling).
+  bool get generalaDenseGrid {
+    if (_generalaDenseGrid != null) return _generalaDenseGrid!;
+    try {
+      return AppData.sharedPreferences
+              .getBool(PreferenceKeys.generalaDenseGridKey) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> setGeneralaDenseGrid(bool dense) async {
+    if (_generalaDenseGrid == dense) return;
+    _generalaDenseGrid = dense;
+    try {
+      await AppData.sharedPreferences
+          .setBool(PreferenceKeys.generalaDenseGridKey, dense);
+    } catch (_) {
+      // Ignore missing prefs in unit tests.
+    }
+    notifyListeners();
+  }
 
   GameController();
 

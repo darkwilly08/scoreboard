@@ -396,4 +396,97 @@ class AppLocalizationsEs extends AppLocalizations {
   String game_deleted_success(String name) {
     return '$name eliminado';
   }
+
+  @override
+  String get generala_rule_summary => '11 categorías · Planilla';
+
+  @override
+  String get generala_category_header => 'Jugada';
+
+  @override
+  String get generala_escalera => 'Escalera';
+
+  @override
+  String get generala_full => 'Full';
+
+  @override
+  String get generala_poker => 'Poker';
+
+  @override
+  String get generala_generala => 'Generala';
+
+  @override
+  String get generala_doble => 'Doble';
+
+  @override
+  String get generala_servida_short => 'S';
+
+  @override
+  String get generala_servida_label => 'Servida';
+
+  @override
+  String get generala_crossed_label => 'Tachado';
+
+  @override
+  String get generala_empty_label => 'Vacío';
+
+  @override
+  String get generala_undo => 'Deshacer';
+
+  @override
+  String generala_round(int current, int total) {
+    return 'R$current/$total';
+  }
+
+  @override
+  String get generala_servida_title => '¡Generala Servida!';
+
+  @override
+  String generala_servida_subtitle(String name) {
+    return '$name ganó la partida al instante';
+  }
+
+  @override
+  String get generala_finished_title => 'Partida finalizada';
+
+  @override
+  String get generala_tie_subtitle => 'Empate en el primer puesto';
+
+  @override
+  String generala_winner_subtitle(String name) {
+    return 'Ganó $name';
+  }
+
+  @override
+  String get generala_new_game => 'Nueva partida';
+
+  @override
+  String get generala_keep_playing => 'Seguir jugando';
+
+  @override
+  String get generala_rematch => 'Revancha';
+
+  @override
+  String get generala_view_sheet => 'Ver planilla';
+
+  @override
+  String get generala_quick_hint => 'Tocá para sumar · Mantené para tachar';
+
+  @override
+  String generala_active_turn(String name) {
+    return 'Turno de $name';
+  }
+
+  @override
+  String get generala_sheet_layout => 'Vista de planilla';
+
+  @override
+  String get generala_view_scrollable => 'Scroll';
+
+  @override
+  String get generala_view_full_grid => 'Completa';
+
+  @override
+  String get generala_dense_subtitle =>
+      'Muestra todos los jugadores a la vez sin scroll horizontal';
 }

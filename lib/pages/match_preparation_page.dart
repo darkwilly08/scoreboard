@@ -5,6 +5,7 @@ import 'package:anotador/controllers/user_controller.dart';
 import 'package:anotador/design_system/design_system.dart';
 import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/model/game.dart';
+import 'package:anotador/model/generala_game.dart';
 import 'package:anotador/model/team.dart';
 import 'package:anotador/model/truco/truco_score.dart';
 import 'package:anotador/model/truco_game.dart';
@@ -381,6 +382,7 @@ class _MatchPreparationScreenState extends State<MatchPreparationScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final isTruco = widget.selectedGame is TrucoGame;
+    final isGenerala = widget.selectedGame is GeneralaGame;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
@@ -402,6 +404,7 @@ class _MatchPreparationScreenState extends State<MatchPreparationScreen>
               tooltip: l10n.customize_game,
               onPressed: () {
                 HapticFeedback.selectionClick();
+                context.read<GameController>().setSelected(widget.selectedGame);
                 Navigator.pushNamed(context, Routes.gameSettings);
               },
             ),
@@ -423,6 +426,7 @@ class _MatchPreparationScreenState extends State<MatchPreparationScreen>
             children: [
               _MatchModeSelector(
                 selectedMode: _mode,
+                allowTeams: !isGenerala,
                 onChanged: (next) {
                   HapticFeedback.selectionClick();
                   FocusScope.of(context).unfocus();
@@ -491,7 +495,10 @@ class _MatchPreparationScreenState extends State<MatchPreparationScreen>
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              _QuickRulesSection(fallbackGame: widget.selectedGame),
+              if (isGenerala)
+                const _GeneralaRulesSummary()
+              else
+                _QuickRulesSection(fallbackGame: widget.selectedGame),
             ],
           ),
         ),
@@ -565,10 +572,12 @@ class _MatchModeSelector extends StatelessWidget {
   const _MatchModeSelector({
     required this.selectedMode,
     required this.onChanged,
+    this.allowTeams = true,
   });
 
   final _MatchMode selectedMode;
   final ValueChanged<_MatchMode> onChanged;
+  final bool allowTeams;
 
   @override
   Widget build(BuildContext context) {
@@ -602,14 +611,15 @@ class _MatchModeSelector extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          ButtonSegment<_MatchMode>(
-            value: _MatchMode.teams,
-            label: Text(
-              l10n.teams,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          if (allowTeams)
+            ButtonSegment<_MatchMode>(
+              value: _MatchMode.teams,
+              label: Text(
+                l10n.teams,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
         ],
         selected: {selectedMode},
         onSelectionChanged: (selection) {
@@ -1451,6 +1461,80 @@ class _CountBadge extends StatelessWidget {
             ?.copyWith(color: scheme.onSurfaceVariant)
             .tabular,
       ),
+    );
+  }
+}
+
+class _GeneralaRulesSummary extends StatelessWidget {
+  const _GeneralaRulesSummary();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final isDense = context.select<GameController, bool>(
+      (c) => c.generalaDenseGrid,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSectionHeader(title: l10n.generala_sheet_layout),
+        AppSurfaceGroup(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment<bool>(
+                        value: false,
+                        icon: const Icon(LucideIcons.columns3, size: 16),
+                        label: Text(
+                          l10n.generala_view_scrollable,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      ButtonSegment<bool>(
+                        value: true,
+                        icon: const Icon(LucideIcons.layoutGrid, size: 16),
+                        label: Text(
+                          l10n.generala_view_full_grid,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                    selected: {isDense},
+                    onSelectionChanged: (selection) {
+                      if (selection.isNotEmpty) {
+                        HapticFeedback.selectionClick();
+                        context
+                            .read<GameController>()
+                            .setGeneralaDenseGrid(selection.first);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    isDense
+                        ? l10n.generala_dense_subtitle
+                        : l10n.generala_quick_hint,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

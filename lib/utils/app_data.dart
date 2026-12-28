@@ -1,4 +1,6 @@
 import 'package:anotador/model/game.dart';
+import 'package:anotador/model/game_type.dart';
+import 'package:anotador/model/generala_game.dart';
 import 'package:anotador/model/truco_game.dart';
 import 'package:anotador/repositories/tables.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -48,6 +50,21 @@ class AppData {
           'CREATE TABLE ${Tables.team_score}(${Tables.team_score}_team_id integer not null, ${Tables.team_score}_score integer not null, ${Tables.team_score}_created_at TEXT not null, FOREIGN KEY(${Tables.team_score}_team_id) REFERENCES ${Tables.team}(${Tables.team}_id))',
         );
 
+        await txn.execute(
+          '''
+          CREATE TABLE ${Tables.generala_entry}(
+            ${Tables.generala_entry}_match_id integer not null,
+            ${Tables.generala_entry}_team_id integer not null,
+            ${Tables.generala_entry}_category text not null,
+            ${Tables.generala_entry}_value integer not null,
+            ${Tables.generala_entry}_is_servida integer not null default 0,
+            PRIMARY KEY(${Tables.generala_entry}_match_id, ${Tables.generala_entry}_team_id, ${Tables.generala_entry}_category),
+            FOREIGN KEY(${Tables.generala_entry}_match_id) REFERENCES ${Tables.match}(${Tables.match}_id),
+            FOREIGN KEY(${Tables.generala_entry}_team_id) REFERENCES ${Tables.team}(${Tables.team}_id)
+          )
+          ''',
+        );
+
         await txn.insert(
             Tables.game,
             Game(
@@ -81,6 +98,10 @@ class AppData {
                     twoHalves: true)
                 .toMap(),
             conflictAlgorithm: ConflictAlgorithm.ignore);
+        await txn.insert(
+            Tables.game,
+            GeneralaGame(name: "Generala").toMap(),
+            conflictAlgorithm: ConflictAlgorithm.ignore);
       });
     }, onUpgrade: (Database db, int oldVersion, int newVersion) async {
       if (oldVersion < 2) {
@@ -93,6 +114,34 @@ class AppData {
           'ALTER TABLE ${Tables.game} ADD COLUMN ${Tables.game}_is_deleted INTEGER NOT NULL DEFAULT 0',
         );
       }
-    }, version: 3);
+      if (oldVersion < 4) {
+        await db.execute(
+          '''
+          CREATE TABLE IF NOT EXISTS ${Tables.generala_entry}(
+            ${Tables.generala_entry}_match_id integer not null,
+            ${Tables.generala_entry}_team_id integer not null,
+            ${Tables.generala_entry}_category text not null,
+            ${Tables.generala_entry}_value integer not null,
+            ${Tables.generala_entry}_is_servida integer not null default 0,
+            PRIMARY KEY(${Tables.generala_entry}_match_id, ${Tables.generala_entry}_team_id, ${Tables.generala_entry}_category),
+            FOREIGN KEY(${Tables.generala_entry}_match_id) REFERENCES ${Tables.match}(${Tables.match}_id),
+            FOREIGN KEY(${Tables.generala_entry}_team_id) REFERENCES ${Tables.team}(${Tables.team}_id)
+          )
+          ''',
+        );
+        final existing = await db.query(
+          Tables.game,
+          where: '${Tables.game}_type_id = ?',
+          whereArgs: [GameType.GENERALA],
+        );
+        if (existing.isEmpty) {
+          await db.insert(
+            Tables.game,
+            GeneralaGame(name: "Generala").toMap(),
+            conflictAlgorithm: ConflictAlgorithm.ignore,
+          );
+        }
+      }
+    }, version: 4);
   }
 }

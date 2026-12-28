@@ -50,7 +50,7 @@ class MatchController extends ChangeNotifier {
     // regenerate teams
     List<Team> newTeams =
         _match!.teams!.map((team) => Team.createCopy(team)).toList();
-    start(_match!.game, _match!.isFFA, newTeams);
+    await start(_match!.game, _match!.isFFA, newTeams);
   }
 
   Future<void> addTeam(Team team) async {

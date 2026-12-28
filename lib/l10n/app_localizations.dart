@@ -808,6 +808,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} deleted'**
   String game_deleted_success(String name);
+
+  /// No description provided for @generala_rule_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'11 categories · Sheet'**
+  String get generala_rule_summary;
+
+  /// No description provided for @generala_category_header.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get generala_category_header;
+
+  /// No description provided for @generala_escalera.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight'**
+  String get generala_escalera;
+
+  /// No description provided for @generala_full.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get generala_full;
+
+  /// No description provided for @generala_poker.
+  ///
+  /// In en, this message translates to:
+  /// **'Poker'**
+  String get generala_poker;
+
+  /// No description provided for @generala_generala.
+  ///
+  /// In en, this message translates to:
+  /// **'Generala'**
+  String get generala_generala;
+
+  /// No description provided for @generala_doble.
+  ///
+  /// In en, this message translates to:
+  /// **'Double'**
+  String get generala_doble;
+
+  /// No description provided for @generala_servida_short.
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get generala_servida_short;
+
+  /// No description provided for @generala_servida_label.
+  ///
+  /// In en, this message translates to:
+  /// **'First roll'**
+  String get generala_servida_label;
+
+  /// No description provided for @generala_crossed_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossed out'**
+  String get generala_crossed_label;
+
+  /// No description provided for @generala_empty_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get generala_empty_label;
+
+  /// No description provided for @generala_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get generala_undo;
+
+  /// No description provided for @generala_round.
+  ///
+  /// In en, this message translates to:
+  /// **'R{current}/{total}'**
+  String generala_round(int current, int total);
+
+  /// No description provided for @generala_servida_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Generala Servida!'**
+  String get generala_servida_title;
+
+  /// No description provided for @generala_servida_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won instantly on first roll'**
+  String generala_servida_subtitle(String name);
+
+  /// No description provided for @generala_finished_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Match finished'**
+  String get generala_finished_title;
+
+  /// No description provided for @generala_tie_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tie for first place'**
+  String get generala_tie_subtitle;
+
+  /// No description provided for @generala_winner_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} wins'**
+  String generala_winner_subtitle(String name);
+
+  /// No description provided for @generala_new_game.
+  ///
+  /// In en, this message translates to:
+  /// **'New match'**
+  String get generala_new_game;
+
+  /// No description provided for @generala_keep_playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep playing'**
+  String get generala_keep_playing;
+
+  /// No description provided for @generala_rematch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rematch'**
+  String get generala_rematch;
+
+  /// No description provided for @generala_view_sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'View sheet'**
+  String get generala_view_sheet;
+
+  /// No description provided for @generala_quick_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to cycle · Hold to cross out'**
+  String get generala_quick_hint;
+
+  /// No description provided for @generala_active_turn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s turn'**
+  String generala_active_turn(String name);
+
+  /// No description provided for @generala_sheet_layout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sheet layout'**
+  String get generala_sheet_layout;
+
+  /// No description provided for @generala_view_scrollable.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll'**
+  String get generala_view_scrollable;
+
+  /// No description provided for @generala_view_full_grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Full grid'**
+  String get generala_view_full_grid;
+
+  /// No description provided for @generala_dense_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all players at once without horizontal scrolling'**
+  String get generala_dense_subtitle;
 }
 
 class _AppLocalizationsDelegate

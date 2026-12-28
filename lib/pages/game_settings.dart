@@ -2,6 +2,7 @@ import 'package:anotador/controllers/game_controller.dart';
 import 'package:anotador/design_system/design_system.dart';
 import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/model/game.dart';
+import 'package:anotador/model/generala_game.dart';
 import 'package:anotador/widgets/snackbars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -269,6 +270,26 @@ class _GameSettingsState extends State<GameSettings> {
                   ? _selectedGame
                   : (gameController.selectedGame ?? _selectedGame);
 
+              if (game is GeneralaGame) {
+                return ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.md,
+                    AppSpacing.xs,
+                    AppSpacing.md,
+                    AppSpacing.xl + bottomPadding,
+                  ),
+                  children: [
+                    _GeneralaLayoutSection(
+                      isDense: gameController.generalaDenseGrid,
+                      onChanged: (dense) {
+                        HapticFeedback.selectionClick();
+                        gameController.setGeneralaDenseGrid(dense);
+                      },
+                    ),
+                  ],
+                );
+              }
+
               return ListView(
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.md,
@@ -312,6 +333,78 @@ class _GameSettingsState extends State<GameSettings> {
               onSave: _onSaveNewGame,
             )
           : null,
+    );
+  }
+}
+
+class _GeneralaLayoutSection extends StatelessWidget {
+  const _GeneralaLayoutSection({
+    required this.isDense,
+    required this.onChanged,
+  });
+
+  final bool isDense;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSectionHeader(title: l10n.generala_sheet_layout),
+        AppSurfaceGroup(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment<bool>(
+                        value: false,
+                        icon: const Icon(LucideIcons.columns3, size: 16),
+                        label: Text(
+                          l10n.generala_view_scrollable,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      ButtonSegment<bool>(
+                        value: true,
+                        icon: const Icon(LucideIcons.layoutGrid, size: 16),
+                        label: Text(
+                          l10n.generala_view_full_grid,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                    selected: {isDense},
+                    onSelectionChanged: (selection) {
+                      if (selection.isNotEmpty) {
+                        onChanged(selection.first);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    l10n.generala_dense_subtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
