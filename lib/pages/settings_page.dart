@@ -3,6 +3,7 @@ import 'package:anotador/backup_and_restore/models/backup.dart';
 import 'package:anotador/backup_and_restore/models/backup_type.dart';
 import 'package:anotador/constants/const_variables.dart';
 import 'package:anotador/controllers/locale_controller.dart';
+import 'package:anotador/controllers/settings_controller.dart';
 import 'package:anotador/controllers/theme_controller.dart';
 import 'package:anotador/design_system/design_system.dart';
 import 'package:anotador/l10n/app_localizations.dart';
@@ -178,6 +179,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
+                  AppSectionHeader(title: l10n.quick_score_section),
+                  const AppSurfaceGroup(
+                    children: [
+                      _QuickScoreGestureRow(),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   AppSectionHeader(title: l10n.backup),
                   AppSurfaceGroup(
                     children: [
@@ -305,6 +313,32 @@ class _LanguageSettingsRow extends StatelessWidget {
       title: l10n.language,
       value: currentLabel,
       onTap: () => onTap(currentLocale),
+    );
+  }
+}
+
+class _QuickScoreGestureRow extends StatelessWidget {
+  const _QuickScoreGestureRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final requireLongPress = context.select<SettingsController, bool>(
+      (controller) => controller.requireLongPressForQuickScore,
+    );
+
+    return AppSwitchRow(
+      icon: LucideIcons.hand,
+      title: l10n.require_long_press_title,
+      subtitle: requireLongPress
+          ? l10n.require_long_press_subtitle_on
+          : l10n.require_long_press_subtitle_off,
+      value: requireLongPress,
+      onChanged: (value) {
+        context.read<SettingsController>().setRequireLongPressForQuickScore(
+              value,
+            );
+      },
     );
   }
 }

@@ -976,6 +976,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all players at once without horizontal scrolling'**
   String get generala_dense_subtitle;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @quick_score_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick scoring'**
+  String get quick_score_section;
+
+  /// No description provided for @require_long_press_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Require long press'**
+  String get require_long_press_title;
+
+  /// No description provided for @require_long_press_subtitle_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Long press a column (~300 ms) to scrub up or down for points'**
+  String get require_long_press_subtitle_on;
+
+  /// No description provided for @require_long_press_subtitle_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime'**
+  String get require_long_press_subtitle_off;
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,24 @@ import 'package:anotador/model/team_status.dart';
 import 'package:anotador/repositories/match_repository.dart';
 import 'package:flutter/material.dart';
 
+class MatchUndoSnapshot {
+  const MatchUndoSnapshot({
+    required this.team,
+    required this.scoreLengthAfter,
+    required this.teamStatusBefore,
+    required this.matchStatusBefore,
+    required this.endAtBefore,
+    required this.allTeamStatusesBefore,
+  });
+
+  final Team team;
+  final int scoreLengthAfter;
+  final int teamStatusBefore;
+  final int matchStatusBefore;
+  final DateTime? endAtBefore;
+  final Map<Team, int> allTeamStatusesBefore;
+}
+
 class MatchController extends ChangeNotifier {
   GameController? _gameController;
   final MatchRepository _matchRepository = MatchRepository();
@@ -71,7 +89,66 @@ class MatchController extends ChangeNotifier {
     bool wasRemoved = await team.removeLast();
     if (wasRemoved) {
       await _matchRepository.removeLastScore(team);
+      await _matchRepository.updateTeamStatus(team.id!, team.status.id);
     }
+  }
+
+  /// Reverts a committed score entry captured with [snapshot], including
+  /// reopening the match and restoring team statuses if that commit ended it.
+  Future<bool> undoCommit(MatchUndoSnapshot snapshot) async {
+    final match = _match;
+    final team = snapshot.team;
+    if (match == null || team.scoreList.length != snapshot.scoreLengthAfter) {
+      return false;
+    }
+
+    final bool wasEndedByCommit =
+        snapshot.matchStatusBefore != MatchStatus.ENDED &&
+            match.status.id == MatchStatus.ENDED;
+
+    final bool wasRemoved = await team.removeLast();
+    if (!wasRemoved) return false;
+
+    if (team.id != null) {
+      await _matchRepository.removeLastScore(team);
+    }
+
+    if (wasEndedByCommit) {
+      match.status.id = snapshot.matchStatusBefore;
+      match.endAt = snapshot.endAtBefore;
+      for (final entry in snapshot.allTeamStatusesBefore.entries) {
+        entry.key.status.id = entry.value;
+        if (entry.key.id != null) {
+          await _matchRepository.updateTeamStatus(entry.key.id!, entry.value);
+        }
+      }
+      await _matchRepository.update(match);
+      await _gameController?.refreshStats();
+    } else {
+      team.status.id = snapshot.teamStatusBefore;
+      if (team.id != null) {
+        await _matchRepository.updateTeamStatus(team.id!, team.status.id);
+      }
+    }
+
+    notifyListeners();
+    return true;
+  }
+
+  /// Captures match & team state before calling [addResult] so an undo action
+  /// can restore the exact pre-commit state.
+  MatchUndoSnapshot captureUndoSnapshot(Team team) {
+    final teams = _match?.teams ?? const <Team>[];
+    return MatchUndoSnapshot(
+      team: team,
+      scoreLengthAfter: team.scoreList.length + 1,
+      teamStatusBefore: team.status.id,
+      matchStatusBefore: _match?.status.id ?? MatchStatus.IN_PROGRES,
+      endAtBefore: _match?.endAt,
+      allTeamStatusesBefore: {
+        for (final t in teams) t: t.status.id,
+      },
+    );
   }
 
   /* TODO: Review this method. I think this should be responsibility of Match

@@ -183,6 +183,13 @@ class MatchRepository {
     return result;
   }
 
+  Future<int> updateTeamStatus(int teamId, int statusId) async {
+    final db = await AppData.database;
+    return db.rawUpdate(
+      "update ${Tables.team} set ${Tables.team}_status_id = $statusId where ${Tables.team}_id = $teamId",
+    );
+  }
+
   Future<int> cancelMatchesByGameId(int gameId) async {
     final db = await AppData.database;
     int result = await db.rawUpdate(

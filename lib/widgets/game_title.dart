@@ -1,5 +1,6 @@
 import 'package:anotador/design_system/tokens.dart';
 import 'package:anotador/model/team_status.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -18,6 +19,7 @@ class GameTitle extends StatelessWidget {
     this.teamStatusId,
     this.progress,
     this.isDangerProgress = false,
+    this.scorePulseListenable,
   });
 
   final String teamName;
@@ -28,6 +30,7 @@ class GameTitle extends StatelessWidget {
   final int? teamStatusId;
   final double? progress;
   final bool isDangerProgress;
+  final ValueListenable<int>? scorePulseListenable;
 
   @override
   Widget build(BuildContext context) {
@@ -109,11 +112,14 @@ class GameTitle extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxs),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: _AnimatedTabularScore(
-              score: score,
-              style: textTheme.displaySmall?.tabular.copyWith(
-                color: scoreColor,
-                height: 1.1,
+            child: _ScorePulseWrapper(
+              pulseListenable: scorePulseListenable,
+              child: _AnimatedTabularScore(
+                score: score,
+                style: textTheme.displaySmall?.tabular.copyWith(
+                  color: scoreColor,
+                  height: 1.1,
+                ),
               ),
             ),
           ),
@@ -155,6 +161,79 @@ class GameTitle extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _ScorePulseWrapper extends StatefulWidget {
+  const _ScorePulseWrapper({
+    required this.pulseListenable,
+    required this.child,
+  });
+
+  final ValueListenable<int>? pulseListenable;
+  final Widget child;
+
+  @override
+  State<_ScorePulseWrapper> createState() => _ScorePulseWrapperState();
+}
+
+class _ScorePulseWrapperState extends State<_ScorePulseWrapper>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: AppMotion.medium,
+    );
+    _scaleAnimation = TweenSequence<double>([
+      TweenSequenceItem<double>(
+        tween: Tween<double>(begin: 1.0, end: 1.16)
+            .chain(CurveTween(curve: AppMotion.decelerate)),
+        weight: 40,
+      ),
+      TweenSequenceItem<double>(
+        tween: Tween<double>(begin: 1.16, end: 1.0)
+            .chain(CurveTween(curve: AppMotion.decelerate)),
+        weight: 60,
+      ),
+    ]).animate(_controller);
+    widget.pulseListenable?.addListener(_triggerPulse);
+  }
+
+  @override
+  void didUpdateWidget(covariant _ScorePulseWrapper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.pulseListenable, widget.pulseListenable)) {
+      oldWidget.pulseListenable?.removeListener(_triggerPulse);
+      widget.pulseListenable?.addListener(_triggerPulse);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.pulseListenable?.removeListener(_triggerPulse);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _triggerPulse() {
+    if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+    _controller.forward(from: 0.0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.pulseListenable == null) {
+      return widget.child;
+    }
+    return ScaleTransition(
+      scale: _scaleAnimation,
+      child: widget.child,
     );
   }
 }

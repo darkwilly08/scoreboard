@@ -16,6 +16,7 @@ import 'package:anotador/pages/pick_players_page.dart';
 import 'package:anotador/routes/routes.dart';
 import 'package:anotador/widgets/in_game/menu/popup_menu.dart';
 import 'package:anotador/widgets/player_board.dart';
+import 'package:anotador/widgets/quick_score/quick_score_controller.dart';
 import 'package:anotador/widgets/truco_board.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -33,7 +34,14 @@ class GameMatchScreen extends StatefulWidget {
 }
 
 class _GameMatchScreenState extends State<GameMatchScreen> {
+  final QuickScoreCoordinator _quickScoreCoordinator = QuickScoreCoordinator();
   bool _isExitDialogOpen = false;
+
+  @override
+  void dispose() {
+    _quickScoreCoordinator.cancelAll();
+    super.dispose();
+  }
 
   Future<void> _confirmExit() async {
     if (_isExitDialogOpen) return;
@@ -48,6 +56,7 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
         cancelLabel: l10n.cancel,
       );
       if (confirmed == true && mounted) {
+        _quickScoreCoordinator.cancelAll();
         Navigator.pop(context);
       }
     } finally {
@@ -79,6 +88,7 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
         break;
       case Choice.restartMatch:
         HapticFeedback.lightImpact();
+        _quickScoreCoordinator.cancelAll();
         controller.restartMatch();
         break;
       case Choice.goToSettings:
@@ -189,6 +199,7 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
                             targetScore: match.game.targetScore,
                             onRestart: () {
                               HapticFeedback.lightImpact();
+                              _quickScoreCoordinator.cancelAll();
                               context.read<MatchController>().restartMatch();
                             },
                             onExit: () => Navigator.pop(context),
@@ -201,6 +212,7 @@ class _GameMatchScreenState extends State<GameMatchScreen> {
                     match: match,
                     teams: teams,
                     isTruco: isTruco,
+                    quickScoreCoordinator: _quickScoreCoordinator,
                   ),
                 ),
               ],
@@ -391,11 +403,13 @@ class _ScoreboardArea extends StatelessWidget {
     required this.match,
     required this.teams,
     required this.isTruco,
+    required this.quickScoreCoordinator,
   });
 
   final Match match;
   final List<Team> teams;
   final bool isTruco;
+  final QuickScoreCoordinator quickScoreCoordinator;
 
   Key _teamKey(Team team, int index) {
     return ValueKey<String>(
@@ -407,7 +421,11 @@ class _ScoreboardArea extends StatelessWidget {
     final key = _teamKey(team, index);
     return isTruco
         ? TrucoBoard(key: key, team: team)
-        : TeamBoard(key: key, team: team);
+        : TeamBoard(
+            key: key,
+            team: team,
+            quickScoreCoordinator: quickScoreCoordinator,
+          );
   }
 
   @override
