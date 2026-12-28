@@ -511,6 +511,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tocá para sumar el paso base y luego seguí tocando o deslizá al instante; mantené presionado si preferís deslizar directo';
 
   @override
+  String get show_round_deltas_title => 'Mostrar variación por ronda';
+
+  @override
+  String get show_round_deltas_subtitle =>
+      'Muestra +xxx / -xxx arriba de cada puntaje desde la segunda ronda';
+
+  @override
   String get home_in_progress_label => 'Partida en curso';
 
   @override

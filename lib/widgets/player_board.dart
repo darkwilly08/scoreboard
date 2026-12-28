@@ -189,6 +189,9 @@ class _TeamBoardState extends State<TeamBoard> {
     final requireLongPress = context.select<SettingsController, bool>(
       (controller) => controller.requireLongPressForQuickScore,
     );
+    final showRoundDeltas = context.select<SettingsController, bool>(
+      (controller) => controller.showRoundDeltas,
+    );
     final double progress = game.targetScore > 0
         ? (widget.team.lastScore / game.targetScore).clamp(0.0, 1.0)
         : 0.0;
@@ -215,6 +218,8 @@ class _TeamBoardState extends State<TeamBoard> {
               final scoreIndex = index + 1;
               final total = scores[scoreIndex];
               final delta = total - scores[scoreIndex - 1];
+              final isFirstRound = scoreIndex == 1;
+              final shouldShowDelta = showRoundDeltas && !isFirstRound;
               final isLatest = scoreIndex == scores.length - 1;
 
               if (isLatest) {
@@ -223,6 +228,7 @@ class _TeamBoardState extends State<TeamBoard> {
                   child: _LatestRoundPill(
                     total: total,
                     delta: delta,
+                    showDelta: shouldShowDelta,
                     dense: widget.dense,
                     onUndo: _handleUndoLatest,
                   ),
@@ -232,6 +238,7 @@ class _TeamBoardState extends State<TeamBoard> {
               return _PastRoundRow(
                 total: total,
                 delta: delta,
+                showDelta: shouldShowDelta,
                 dense: widget.dense,
               );
             },
@@ -272,11 +279,13 @@ class _PastRoundRow extends StatelessWidget {
   const _PastRoundRow({
     required this.total,
     required this.delta,
+    required this.showDelta,
     this.dense = false,
   });
 
   final int total;
   final int delta;
+  final bool showDelta;
   final bool dense;
 
   @override
@@ -284,6 +293,9 @@ class _PastRoundRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final deltaText = delta > 0 ? '+$delta' : '$delta';
+    final deltaColor = delta < 0
+        ? scheme.error.withValues(alpha: 0.78)
+        : scheme.onSurfaceVariant.withValues(alpha: 0.65);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -296,29 +308,39 @@ class _PastRoundRow extends StatelessWidget {
             ),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    '$total',
-                    maxLines: 1,
-                    style: textTheme.labelMedium?.tabular.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                      height: 1.1,
+              child: showDelta
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          deltaText,
+                          maxLines: 1,
+                          style: textTheme.labelSmall?.tabular.copyWith(
+                            color: deltaColor,
+                            fontWeight: FontWeight.w400,
+                            height: 1.05,
+                          ),
+                        ),
+                        Text(
+                          '$total',
+                          maxLines: 1,
+                          style: textTheme.labelMedium?.tabular.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w700,
+                            height: 1.1,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Text(
+                      '$total',
+                      maxLines: 1,
+                      style: textTheme.labelMedium?.tabular.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                        height: 1.15,
+                      ),
                     ),
-                  ),
-                  Text(
-                    deltaText,
-                    maxLines: 1,
-                    style: textTheme.labelSmall?.tabular.copyWith(
-                      color: scheme.onSurfaceVariant.withValues(alpha: 0.65),
-                      fontWeight: FontWeight.w400,
-                      height: 1.05,
-                    ),
-                  ),
-                ],
-              ),
             ),
           );
         }
@@ -328,34 +350,48 @@ class _PastRoundRow extends StatelessWidget {
             horizontal: AppSpacing.xxs,
             vertical: AppSpacing.xxs + 1,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  '$total',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyMedium?.tabular.copyWith(
-                    color: scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
+          child: showDelta
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        deltaText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.labelSmall?.tabular.copyWith(
+                          color: delta < 0
+                              ? scheme.error.withValues(alpha: 0.8)
+                              : scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xxs + 2),
+                    Flexible(
+                      child: Text(
+                        '$total',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium?.tabular.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Center(
+                  child: Text(
+                    '$total',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.bodyMedium?.tabular.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xxs + 2),
-              Flexible(
-                child: Text(
-                  deltaText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.tabular.copyWith(
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            ],
-          ),
         );
       },
     );
@@ -366,12 +402,14 @@ class _LatestRoundPill extends StatelessWidget {
   const _LatestRoundPill({
     required this.total,
     required this.delta,
+    required this.showDelta,
     required this.onUndo,
     this.dense = false,
   });
 
   final int total;
   final int delta;
+  final bool showDelta;
   final VoidCallback onUndo;
   final bool dense;
 
@@ -395,32 +433,47 @@ class _LatestRoundPill extends StatelessWidget {
 
         final Widget scoreSummary = FittedBox(
           fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment:
-                isCompact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$total',
-                maxLines: 1,
-                style: (isUltraNarrow
-                        ? textTheme.labelLarge
-                        : textTheme.titleMedium)
-                    ?.tabular
-                    .copyWith(
-                      color: scheme.onSurface,
-                      fontWeight: FontWeight.w700,
+          alignment: isCompact ? Alignment.center : Alignment.centerLeft,
+          child: showDelta
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: isCompact
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      deltaText,
+                      maxLines: 1,
+                      style: textTheme.labelSmall?.tabular.copyWith(
+                        color: deltaColor,
+                      ),
                     ),
-              ),
-              Text(
-                deltaText,
-                maxLines: 1,
-                style: textTheme.labelSmall?.tabular.copyWith(
-                  color: deltaColor,
+                    Text(
+                      '$total',
+                      maxLines: 1,
+                      style: (isUltraNarrow
+                              ? textTheme.labelLarge
+                              : textTheme.titleMedium)
+                          ?.tabular
+                          .copyWith(
+                            color: scheme.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
+                )
+              : Text(
+                  '$total',
+                  maxLines: 1,
+                  style: (isUltraNarrow
+                          ? textTheme.labelLarge
+                          : textTheme.titleMedium)
+                      ?.tabular
+                      .copyWith(
+                        color: scheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
                 ),
-              ),
-            ],
-          ),
         );
 
         final Widget undoButton = IconButton(

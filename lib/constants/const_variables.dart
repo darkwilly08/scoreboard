@@ -60,6 +60,7 @@ class PreferenceKeys {
   static const String boardDenseGridKey = "boardDenseGrid";
   static const String requireLongPressForQuickScoreKey =
       "requireLongPressForQuickScore";
+  static const String showRoundDeltasKey = "showRoundDeltas";
 }
 
 class AssetsConstants {

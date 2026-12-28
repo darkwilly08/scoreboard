@@ -305,6 +305,12 @@ void main() {
       for (var i = 1; i <= 8; i++) {
         expect(find.text('P$i'), findsOneWidget);
       }
+      // First round never shows +delta; second round shows +700 above 1200.
+      expect(find.text('+500'), findsNothing);
+      expect(find.text('+300'), findsNothing);
+      expect(find.text('+700'), findsOneWidget);
+      expect(find.text('500'), findsOneWidget);
+      expect(find.text('1200'), findsWidgets);
       expect(tester.takeException(), isNull);
 
       // Toggle back to scrollable via AppBar action.
@@ -313,6 +319,100 @@ void main() {
 
       expect(gameController.boardDenseGrid, isFalse);
       expect(horizontalLists, findsOneWidget);
+      expect(find.text('+500'), findsNothing);
+      expect(find.text('+300'), findsNothing);
+      expect(find.text('+700'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+        'TeamBoard hides delta on first round, puts +delta above total, and respects showRoundDeltas setting',
+        (tester) async {
+      final game = Game(
+        id: 1,
+        name: 'Diez mil',
+        targetScore: 10000,
+        targetScoreWins: true,
+        isNegativeAllowed: false,
+        npMinVal: 0,
+        npMaxVal: 1000,
+        npStep: 50,
+      );
+      final teams = [
+        Team(
+          id: 1,
+          name: 'Ana',
+          statusId: TeamStatus.PLAYING,
+        )..scoreList = [0, 2450, 2500],
+        Team(
+          id: 2,
+          name: 'Juan',
+          statusId: TeamStatus.PLAYING,
+        )..scoreList = [0, 1000],
+      ];
+      final match = Match(
+        id: 23,
+        game: game,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+        statusId: MatchStatus.IN_PROGRES,
+        isFFA: true,
+        teams: teams,
+      );
+
+      final gameController = GameController();
+      await gameController.setBoardDenseGrid(false);
+      final matchController = _DelayedMatchController(match);
+      final settingsController = SettingsController();
+      await settingsController.setShowRoundDeltas(true);
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<GameController>.value(
+              value: gameController,
+            ),
+            ChangeNotifierProvider<MatchController>.value(
+              value: matchController,
+            ),
+            ChangeNotifierProvider<SettingsController>.value(
+              value: settingsController,
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.darkTheme,
+            locale: const Locale('es'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const GameMatchScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // First round shows only the cumulative score (2450 / 1000), never +2450 / +1000.
+      expect(find.text('2450'), findsOneWidget);
+      expect(find.text('+2450'), findsNothing);
+      expect(find.text('1000'), findsNWidgets(2)); // header + latest pill
+      expect(find.text('+1000'), findsNothing);
+
+      // Second round shows +50 ABOVE 2500 in the latest pill.
+      final deltaFinder = find.text('+50');
+      expect(deltaFinder, findsOneWidget);
+      final latestTotalY = find
+          .text('2500')
+          .evaluate()
+          .map((e) => e.renderObject!.paintBounds.shift((e.renderObject as RenderBox).localToGlobal(Offset.zero)).center.dy)
+          .reduce((a, b) => a > b ? a : b); // lower one is inside the list pill
+      final deltaY = tester.getCenter(deltaFinder).dy;
+      expect(deltaY, lessThan(latestTotalY));
+
+      // Turning off showRoundDeltas hides +50.
+      await settingsController.setShowRoundDeltas(false);
+      await tester.pumpAndSettle();
+      expect(find.text('+50'), findsNothing);
+      expect(find.text('2450'), findsOneWidget);
+      expect(find.text('2500'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
   });

@@ -268,6 +268,8 @@
   "require_long_press_title": "Require long press",
   "require_long_press_subtitle_on": "Long press a column (~300 ms) to scrub up or down for points",
   "require_long_press_subtitle_off": "Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime",
+  "show_round_deltas_title": "Show round change",
+  "show_round_deltas_subtitle": "Shows +xxx / -xxx above each score starting from the second round",
   "home_in_progress_label": "Match in progress",
   "home_resume_match": "Resume",
   "home_last_session_label": "Last session · {date}",

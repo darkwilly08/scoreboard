@@ -1013,6 +1013,18 @@ abstract class AppLocalizations {
   /// **'Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime'**
   String get require_long_press_subtitle_off;
 
+  /// No description provided for @show_round_deltas_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Show round change'**
+  String get show_round_deltas_title;
+
+  /// No description provided for @show_round_deltas_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows +xxx / -xxx above each score starting from the second round'**
+  String get show_round_deltas_subtitle;
+
   /// No description provided for @home_in_progress_label.
   ///
   /// In en, this message translates to:
