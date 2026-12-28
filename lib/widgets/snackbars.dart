@@ -82,6 +82,49 @@ void showErrorSnackBar(
     );
 }
 
+/// Displays a discreet floating Undo SnackBar after a quick-score auto-commit.
+///
+/// Always clears any existing snackbars so rapid commits never stack in queue.
+void showQuickScoreUndoSnackBar(
+  BuildContext context, {
+  required String message,
+  required String undoLabel,
+  required VoidCallback onUndo,
+  Duration duration = const Duration(seconds: 3),
+}) {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  if (messenger == null) return;
+
+  final scheme = Theme.of(context).colorScheme;
+  messenger
+    ..clearSnackBars()
+    ..showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.inverseSurface,
+        duration: duration,
+        persist: false,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        content: Text(
+          message,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.bodyMedium?.tabular.copyWith(
+                color: scheme.onInverseSurface,
+                fontWeight: FontWeight.w700,
+              ),
+        ),
+        action: SnackBarAction(
+          label: undoLabel,
+          textColor: scheme.inversePrimary,
+          onPressed: onUndo,
+        ),
+      ),
+    );
+}
+
 class SuccessSnackBar extends SnackBar {
   SuccessSnackBar(String message, {super.key, Duration? duration})
       : super(

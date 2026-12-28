@@ -1,6 +1,7 @@
 import 'package:anotador/backup_and_restore/backup_and_restore.dart';
 import 'package:anotador/controllers/locale_controller.dart';
 import 'package:anotador/controllers/owner_controller.dart';
+import 'package:anotador/controllers/settings_controller.dart';
 import 'package:anotador/controllers/theme_controller.dart';
 import 'package:anotador/l10n/app_localizations.dart';
 import 'package:anotador/pages/board_page.dart';
@@ -207,6 +208,9 @@ void main() {
             ),
             ChangeNotifierProvider<ThemeController>(
               create: (_) => ThemeController(),
+            ),
+            ChangeNotifierProvider<SettingsController>(
+              create: (_) => SettingsController(),
             ),
           ],
           child: MaterialApp(

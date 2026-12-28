@@ -2,6 +2,7 @@ import 'package:anotador/controllers/game_controller.dart';
 import 'package:anotador/controllers/locale_controller.dart';
 import 'package:anotador/controllers/match_controller.dart';
 import 'package:anotador/controllers/owner_controller.dart';
+import 'package:anotador/controllers/settings_controller.dart';
 import 'package:anotador/controllers/stats_controller.dart';
 import 'package:anotador/controllers/theme_controller.dart';
 import 'package:anotador/controllers/user_controller.dart';
@@ -85,6 +86,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<LocaleController>(
           create: (_) => LocaleController(),
+        ),
+        ChangeNotifierProvider<SettingsController>(
+          create: (_) => SettingsController(),
         ),
         ChangeNotifierProvider<UserController>(
           create: (_) => UserController(),

@@ -489,4 +489,21 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get generala_dense_subtitle =>
       'Muestra todos los jugadores a la vez sin scroll horizontal';
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get quick_score_section => 'Carga rápida';
+
+  @override
+  String get require_long_press_title => 'Mantener presionado para cargar';
+
+  @override
+  String get require_long_press_subtitle_on =>
+      'Mantené presionada una columna (~300 ms) para deslizar y sumar o restar puntos';
+
+  @override
+  String get require_long_press_subtitle_off =>
+      'Tocá para sumar el paso base y luego seguí tocando o deslizá al instante; mantené presionado si preferís deslizar directo';
 }

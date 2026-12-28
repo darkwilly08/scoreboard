@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:anotador/controllers/match_controller.dart';
+import 'package:anotador/controllers/settings_controller.dart';
 import 'package:anotador/design_system/components/app_sheets.dart';
 import 'package:anotador/design_system/tokens.dart';
 import 'package:anotador/l10n/app_localizations.dart';
@@ -8,6 +10,9 @@ import 'package:anotador/model/game.dart';
 import 'package:anotador/model/team.dart';
 import 'package:anotador/model/team_status.dart';
 import 'package:anotador/widgets/game_title.dart';
+import 'package:anotador/widgets/quick_score/quick_score_column_wrapper.dart';
+import 'package:anotador/widgets/quick_score/quick_score_controller.dart';
+import 'package:anotador/widgets/snackbars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -16,9 +21,14 @@ import 'package:provider/provider.dart';
 
 /// Round-by-round scoreboard column for normal games.
 class TeamBoard extends StatefulWidget {
-  const TeamBoard({super.key, required this.team});
+  const TeamBoard({
+    super.key,
+    required this.team,
+    this.quickScoreCoordinator,
+  });
 
   final Team team;
+  final QuickScoreCoordinator? quickScoreCoordinator;
 
   @override
   State<TeamBoard> createState() => _TeamBoardState();
@@ -26,17 +36,91 @@ class TeamBoard extends StatefulWidget {
 
 class _TeamBoardState extends State<TeamBoard> {
   late final ScrollController _scrollController;
+  late final QuickScoreController _quickScoreController;
+
+  int _resolveBaseStep() {
+    final step = widget.team.match?.game.npStep;
+    return (step != null && step > 0) ? step : 1;
+  }
+
+  int? _resolveMinPending() {
+    final game = widget.team.match?.game;
+    if (game == null || game.isNegativeAllowed) return null;
+    return -widget.team.lastScore;
+  }
+
+  void _syncQuickScoreConfig() {
+    _quickScoreController
+      ..baseStep = _resolveBaseStep()
+      ..minPending = _resolveMinPending();
+  }
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+    _quickScoreController = QuickScoreController(
+      baseStep: _resolveBaseStep(),
+      minPending: _resolveMinPending(),
+      coordinator: widget.quickScoreCoordinator,
+      onCommit: _handleQuickScoreCommit,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant TeamBoard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncQuickScoreConfig();
   }
 
   @override
   void dispose() {
+    _quickScoreController.dispose();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _handleQuickScoreCommit(int delta) {
+    if (delta == 0 || !mounted) return;
+    final matchController = context.read<MatchController>();
+    final l10n = AppLocalizations.of(context)!;
+    final coordinator = widget.quickScoreCoordinator;
+
+    Future<void> runCommit() async {
+      if (widget.team.status.id != TeamStatus.PLAYING) return;
+      final snapshot = matchController.captureUndoSnapshot(widget.team);
+      final beforeLength = widget.team.scoreList.length;
+
+      await matchController.addResult(widget.team, delta);
+      final wasAdded = widget.team.scoreList.length == beforeLength + 1;
+      if (!wasAdded || !mounted) return;
+
+      _syncQuickScoreConfig();
+      setState(() {});
+      _scrollToBottom();
+
+      showQuickScoreUndoSnackBar(
+        context,
+        message: '${widget.team.name}: ${formatSignedScore(delta)}',
+        undoLabel: l10n.undo,
+        duration: kQuickScoreUndoSnackBarDuration,
+        onUndo: () {
+          unawaited(
+            matchController.undoCommit(snapshot).then((reverted) {
+              if (!reverted || !mounted) return;
+              _syncQuickScoreConfig();
+              setState(() {});
+            }),
+          );
+        },
+      );
+    }
+
+    if (coordinator != null) {
+      unawaited(coordinator.enqueueCommit(runCommit));
+    } else {
+      unawaited(runCommit());
+    }
   }
 
   void _scrollToBottom() {
@@ -57,16 +141,19 @@ class _TeamBoardState extends State<TeamBoard> {
   }
 
   Future<void> _handleUndoLatest() async {
+    widget.quickScoreCoordinator?.flushActive();
     if (widget.team.scoreList.length <= 1) return;
     final controller = context.read<MatchController>();
     HapticFeedback.selectionClick();
     await controller.removeLatestResult(widget.team);
     if (mounted) {
+      _syncQuickScoreConfig();
       setState(() {});
     }
   }
 
   Future<void> _openScoreEntrySheet() async {
+    widget.quickScoreCoordinator?.flushActive();
     final game = widget.team.match?.game;
     if (game == null) return;
 
@@ -84,6 +171,7 @@ class _TeamBoardState extends State<TeamBoard> {
     HapticFeedback.lightImpact();
     await context.read<MatchController>().addResult(widget.team, delta);
     if (mounted) {
+      _syncQuickScoreConfig();
       setState(() {});
       _scrollToBottom();
     }
@@ -96,9 +184,54 @@ class _TeamBoardState extends State<TeamBoard> {
     final scores = widget.team.scoreList;
     final roundCount = math.max(0, scores.length - 1);
     final canAddScore = widget.team.status.id == TeamStatus.PLAYING;
+    final requireLongPress = context.select<SettingsController, bool>(
+      (controller) => controller.requireLongPressForQuickScore,
+    );
     final double progress = game.targetScore > 0
         ? (widget.team.lastScore / game.targetScore).clamp(0.0, 1.0)
         : 0.0;
+
+    final Widget historyArea = roundCount == 0
+        ? Center(
+            child: Container(
+              width: 24,
+              height: 2,
+              decoration: BoxDecoration(
+                color: scheme.outlineVariant.withValues(alpha: 0.6),
+                borderRadius: AppRadius.chip,
+              ),
+            ),
+          )
+        : ListView.builder(
+            controller: _scrollController,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xs,
+              vertical: AppSpacing.sm,
+            ),
+            itemCount: roundCount,
+            itemBuilder: (context, index) {
+              final scoreIndex = index + 1;
+              final total = scores[scoreIndex];
+              final delta = total - scores[scoreIndex - 1];
+              final isLatest = scoreIndex == scores.length - 1;
+
+              if (isLatest) {
+                return Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                  child: _LatestRoundPill(
+                    total: total,
+                    delta: delta,
+                    onUndo: _handleUndoLatest,
+                  ),
+                );
+              }
+
+              return _PastRoundRow(
+                total: total,
+                delta: delta,
+              );
+            },
+          );
 
     return Column(
       children: [
@@ -108,49 +241,16 @@ class _TeamBoardState extends State<TeamBoard> {
           teamStatusId: widget.team.status.id,
           progress: progress,
           isDangerProgress: !game.targetScoreWins,
+          scorePulseListenable: _quickScoreController.commitPulse,
         ),
         Expanded(
-          child: roundCount == 0
-              ? Center(
-                  child: Container(
-                    width: 24,
-                    height: 2,
-                    decoration: BoxDecoration(
-                      color: scheme.outlineVariant.withValues(alpha: 0.6),
-                      borderRadius: AppRadius.chip,
-                    ),
-                  ),
-                )
-              : ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.sm,
-                  ),
-                  itemCount: roundCount,
-                  itemBuilder: (context, index) {
-                    final scoreIndex = index + 1;
-                    final total = scores[scoreIndex];
-                    final delta = total - scores[scoreIndex - 1];
-                    final isLatest = scoreIndex == scores.length - 1;
-
-                    if (isLatest) {
-                      return Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                        child: _LatestRoundPill(
-                          total: total,
-                          delta: delta,
-                          onUndo: _handleUndoLatest,
-                        ),
-                      );
-                    }
-
-                    return _PastRoundRow(
-                      total: total,
-                      delta: delta,
-                    );
-                  },
-                ),
+          child: QuickScoreColumnWrapper(
+            controller: _quickScoreController,
+            enabled: canAddScore,
+            requireLongPress: requireLongPress,
+            scrollController: _scrollController,
+            child: historyArea,
+          ),
         ),
         _TeamAddBar(
           enabled: canAddScore,

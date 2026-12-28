@@ -489,4 +489,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get generala_dense_subtitle =>
       'Show all players at once without horizontal scrolling';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get quick_score_section => 'Quick scoring';
+
+  @override
+  String get require_long_press_title => 'Require long press';
+
+  @override
+  String get require_long_press_subtitle_on =>
+      'Long press a column (~300 ms) to scrub up or down for points';
+
+  @override
+  String get require_long_press_subtitle_off =>
+      'Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime';
 }

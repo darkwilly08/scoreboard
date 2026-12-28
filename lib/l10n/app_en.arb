@@ -261,5 +261,10 @@
   "generala_sheet_layout": "Sheet layout",
   "generala_view_scrollable": "Scroll",
   "generala_view_full_grid": "Full grid",
-  "generala_dense_subtitle": "Show all players at once without horizontal scrolling"
+  "generala_dense_subtitle": "Show all players at once without horizontal scrolling",
+  "undo": "Undo",
+  "quick_score_section": "Quick scoring",
+  "require_long_press_title": "Require long press",
+  "require_long_press_subtitle_on": "Long press a column (~300 ms) to scrub up or down for points",
+  "require_long_press_subtitle_off": "Tap to add the base step, then keep tapping or drag immediately; long press also scrubs anytime"
 }

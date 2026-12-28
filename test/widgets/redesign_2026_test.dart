@@ -1,5 +1,6 @@
 import 'package:anotador/controllers/locale_controller.dart';
 import 'package:anotador/controllers/owner_controller.dart';
+import 'package:anotador/controllers/settings_controller.dart';
 import 'package:anotador/controllers/theme_controller.dart';
 import 'package:anotador/design_system/design_system.dart';
 import 'package:anotador/l10n/app_localizations.dart';
@@ -57,7 +58,9 @@ void main() {
     testWidgets('SettingsScreen toggles Light and Dark theme smoothly',
         (tester) async {
       final themeController = ThemeController();
+      final settingsController = SettingsController();
       expect(themeController.isDarkMode, isTrue);
+      expect(settingsController.requireLongPressForQuickScore, isTrue);
 
       await tester.pumpWidget(
         MultiProvider(
@@ -67,6 +70,9 @@ void main() {
             ),
             ChangeNotifierProvider<ThemeController>.value(
               value: themeController,
+            ),
+            ChangeNotifierProvider<SettingsController>.value(
+              value: settingsController,
             ),
           ],
           child: MaterialApp(
@@ -85,6 +91,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(themeController.isDarkMode, isFalse);
+
+      await tester.tap(find.text('Require long press'));
+      await tester.pumpAndSettle();
+
+      expect(settingsController.requireLongPressForQuickScore, isFalse);
+      expect(
+        AppData.sharedPreferences.getBool('requireLongPressForQuickScore'),
+        isFalse,
+      );
     });
 
     testWidgets('AppEmptyState renders icon, copy, and primary CTA button',
