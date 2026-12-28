@@ -161,30 +161,39 @@ void main() {
         controller.updateScrub(-22);
         controller.endScrub();
         expect(controller.pendingPoints, 50);
+        // Progress bar debounces for 250ms before starting countdown.
+        expect(controller.isTimerRunning, isFalse);
+        async.elapse(kQuickScoreTimerStartDebounce);
         expect(controller.isTimerRunning, isTrue);
 
         // Wait 1.5s: should not commit yet.
         async.elapse(const Duration(milliseconds: 1500));
         expect(committed, isEmpty);
 
-        // Tap upper half: +50 and resets countdown to 1.8s.
+        // Tap upper half: +50 and resets debounce + countdown.
         controller.tapAdjust(isUpperHalf: true);
         expect(controller.pendingPoints, 100);
         expect(lightCount, 1);
+        expect(controller.isTimerRunning, isFalse);
+        async.elapse(kQuickScoreTimerStartDebounce);
+        expect(controller.isTimerRunning, isTrue);
 
         // Advance 1.7s: still waiting because timer restarted.
         async.elapse(const Duration(milliseconds: 1700));
         expect(committed, isEmpty);
 
-        // Tap lower half: -50 and resets countdown again.
+        // Tap lower half: -50 and resets debounce + countdown again.
         controller.tapAdjust(isUpperHalf: false);
         expect(controller.pendingPoints, 50);
         expect(lightCount, 2);
+        expect(controller.isTimerRunning, isFalse);
+        async.elapse(kQuickScoreTimerStartDebounce);
+        expect(controller.isTimerRunning, isTrue);
 
         async.elapse(const Duration(milliseconds: 1799));
         expect(committed, isEmpty);
 
-        // Reaches full 1.8s after last tap -> commits!
+        // Reaches full 1.8s after countdown started -> commits!
         async.elapse(const Duration(milliseconds: 1));
         expect(committed, [50]);
         expect(controller.isActive, isFalse);
@@ -209,8 +218,11 @@ void main() {
         expect(lightCount, 1);
         expect(controller.isActive, isTrue);
         expect(controller.isScrubbing, isFalse);
-        expect(controller.isTimerRunning, isTrue);
+        expect(controller.isTimerRunning, isFalse);
         expect(controller.pendingPoints, 10);
+
+        async.elapse(kQuickScoreTimerStartDebounce);
+        expect(controller.isTimerRunning, isTrue);
 
         async.elapse(kQuickScoreAutoCommitDuration);
         expect(committed, [10]);
@@ -246,6 +258,7 @@ void main() {
         controllerA.updateScrub(-44);
         controllerA.endScrub();
         expect(controllerA.pendingPoints, 100);
+        async.elapse(kQuickScoreTimerStartDebounce);
         expect(controllerA.isTimerRunning, isTrue);
 
         // User moves to column B after 500ms without waiting for A's timer.
@@ -265,8 +278,8 @@ void main() {
         expect(committedA, [100]);
         expect(committedB, isEmpty);
 
-        // B commits after its own 1.8s.
-        async.elapse(const Duration(milliseconds: 400));
+        // B commits after its debounce (250ms) + 1.8s countdown.
+        async.elapse(const Duration(milliseconds: 650));
         expect(committedB, [50]);
         expect(committedA, [100]);
       });
@@ -281,6 +294,8 @@ void main() {
         );
 
         controller.tapDirectStart();
+        expect(controller.isTimerRunning, isFalse);
+        async.elapse(kQuickScoreTimerStartDebounce);
         expect(controller.isTimerRunning, isTrue);
 
         controller.dispose();

@@ -959,6 +959,12 @@ abstract class AppLocalizations {
   /// **'Sheet layout'**
   String get generala_sheet_layout;
 
+  /// No description provided for @board_layout_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Board layout'**
+  String get board_layout_label;
+
   /// No description provided for @generala_view_scrollable.
   ///
   /// In en, this message translates to:

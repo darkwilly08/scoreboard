@@ -29,6 +29,15 @@ class MatchController extends ChangeNotifier {
   GameController? _gameController;
   final MatchRepository _matchRepository = MatchRepository();
   Match? _match;
+  Future<void> _dbQueue = Future<void>.value();
+
+  Future<void> _enqueueDb(Future<void> Function() task) {
+    final next = _dbQueue.then((_) => task()).catchError((Object _) {
+      // Keep the persistence queue alive even if a single DB call fails.
+    });
+    _dbQueue = next;
+    return next;
+  }
 
   Match? get match => _match;
 
@@ -87,11 +96,17 @@ class MatchController extends ChangeNotifier {
   }
 
   Future<void> removeLatestResult(Team team) async {
-    bool wasRemoved = await team.removeLast();
-    if (wasRemoved) {
-      await _matchRepository.removeLastScore(team);
-      await _matchRepository.updateTeamStatus(team.id!, team.status.id);
-    }
+    final wasRemoved = team.removeLastSync();
+    if (!wasRemoved) return;
+
+    final teamId = team.id;
+    final statusId = team.status.id;
+    await _enqueueDb(() async {
+      if (teamId != null) {
+        await _matchRepository.removeLastScore(team);
+        await _matchRepository.updateTeamStatus(teamId, statusId);
+      }
+    });
   }
 
   /// Reverts a committed score entry captured with [snapshot], including
@@ -164,35 +179,35 @@ class MatchController extends ChangeNotifier {
   }
 
   Future<void> addResult(Team team, int value) async {
-    bool wasAdded = await team.addResult(value);
-    if (wasAdded) {
-      await _matchRepository.addScore(team, team.scoreList.last);
-    }
+    final match = _match;
+    if (match == null) return;
 
-    // if (_match!.status.id == MatchStatus.ENDED) {
-    //   if (player.user.id == _match!.wonPlayer!.id) {
-    //     _match!.status.id = MatchStatus.IN_PROGRES;
-    //     _match!.endAt = null;
-    //     _match!.wonPlayer = null;
-    //     notifyListeners();
-    //   } else {
-    //     return; //you can keep playing but
-    //   }
-    // }
+    final wasAdded = team.addResultSync(value);
+    final int? scoreToPersist = wasAdded ? team.scoreList.last : null;
+    final bool matchEnded = team.status.id == TeamStatus.WON || hasOthersLost();
+    final now = DateTime.now();
+    match.updatedAt = now;
 
-    _match!.updatedAt = DateTime.now();
-
-    if (team.status.id == TeamStatus.WON || hasOthersLost()) {
-      _match!.status.id = MatchStatus.ENDED;
-      _match!.endAt = DateTime.now();
-      await _matchRepository.setTeamStatusByMatch(_match!);
-      await _matchRepository.update(_match!);
-      await _gameController?.refreshStats();
+    if (matchEnded) {
+      match.status.id = MatchStatus.ENDED;
+      match.endAt = now;
       notifyListeners();
+      await _enqueueDb(() async {
+        if (scoreToPersist != null) {
+          await _matchRepository.addScore(team, scoreToPersist);
+        }
+        await _matchRepository.setTeamStatusByMatch(match);
+        await _matchRepository.update(match);
+        await _gameController?.refreshStats();
+      });
     } else {
-      _match!.status.id = MatchStatus.IN_PROGRES;
-      await _matchRepository.update(_match!);
-      await _gameController?.refreshStats();
+      match.status.id = MatchStatus.IN_PROGRES;
+      await _enqueueDb(() async {
+        if (scoreToPersist != null) {
+          await _matchRepository.addScore(team, scoreToPersist);
+        }
+        await _matchRepository.update(match);
+      });
     }
   }
 }

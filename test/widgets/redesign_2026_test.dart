@@ -60,7 +60,7 @@ void main() {
       final themeController = ThemeController();
       final settingsController = SettingsController();
       expect(themeController.isDarkMode, isTrue);
-      expect(settingsController.requireLongPressForQuickScore, isTrue);
+      expect(settingsController.requireLongPressForQuickScore, isFalse);
 
       await tester.pumpWidget(
         MultiProvider(
@@ -95,10 +95,10 @@ void main() {
       await tester.tap(find.text('Require long press'));
       await tester.pumpAndSettle();
 
-      expect(settingsController.requireLongPressForQuickScore, isFalse);
+      expect(settingsController.requireLongPressForQuickScore, isTrue);
       expect(
         AppData.sharedPreferences.getBool('requireLongPressForQuickScore'),
-        isFalse,
+        isTrue,
       );
     });
 

@@ -6,6 +6,10 @@ import 'package:flutter/services.dart';
 /// Auto-commit wait time after the last scrub release or fine-tune tap.
 const Duration kQuickScoreAutoCommitDuration = Duration(milliseconds: 1800);
 
+/// Quiet delay after the last tap/adjustment before starting the auto-commit
+/// countdown bar, preventing visual jitter during rapid +/- taps.
+const Duration kQuickScoreTimerStartDebounce = Duration(milliseconds: 250);
+
 /// Duration for the floating Undo SnackBar after an auto-commit.
 const Duration kQuickScoreUndoSnackBarDuration = Duration(seconds: 3);
 
@@ -208,6 +212,7 @@ class QuickScoreController {
     required int baseStep,
     this.coordinator,
     this.autoCommitDuration = kQuickScoreAutoCommitDuration,
+    this.timerStartDebounce = kQuickScoreTimerStartDebounce,
     this.onCommit,
     this.onMediumImpact,
     this.onLightImpact,
@@ -222,6 +227,7 @@ class QuickScoreController {
 
   final QuickScoreCoordinator? coordinator;
   final Duration autoCommitDuration;
+  final Duration timerStartDebounce;
   final ValueChanged<int>? onCommit;
   final VoidCallback? onMediumImpact;
   final VoidCallback? onLightImpact;
@@ -248,6 +254,7 @@ class QuickScoreController {
   final ValueNotifier<int> commitPulse = ValueNotifier<int>(0);
 
   Timer? _autoCommitTimer;
+  Timer? _timerStartDebounce;
   double _lastStepDy = 0.0;
   bool _hasLeftDeadZone = false;
   bool _disposed = false;
@@ -291,6 +298,8 @@ class QuickScoreController {
   }
 
   void _cancelTimer() {
+    _timerStartDebounce?.cancel();
+    _timerStartDebounce = null;
     _autoCommitTimer?.cancel();
     _autoCommitTimer = null;
   }
@@ -298,6 +307,25 @@ class QuickScoreController {
   void _startAutoCommitTimer() {
     _cancelTimer();
     if (_disposed) return;
+
+    if (timerStartDebounce <= Duration.zero) {
+      _beginCountdown();
+      return;
+    }
+
+    state.value = state.value.copyWith(
+      isActive: true,
+      isScrubbing: false,
+      isTimerRunning: false,
+    );
+    _timerStartDebounce = Timer(timerStartDebounce, () {
+      _timerStartDebounce = null;
+      if (_disposed || !state.value.isActive) return;
+      _beginCountdown();
+    });
+  }
+
+  void _beginCountdown() {
     final nextGen = state.value.timerGeneration + 1;
     state.value = state.value.copyWith(
       isActive: true,

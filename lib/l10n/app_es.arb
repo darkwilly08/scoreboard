@@ -259,6 +259,7 @@
     }
   },
   "generala_sheet_layout": "Vista de planilla",
+  "board_layout_label": "Vista de tablero",
   "generala_view_scrollable": "Scroll",
   "generala_view_full_grid": "Completa",
   "generala_dense_subtitle": "Muestra todos los jugadores a la vez sin scroll horizontal",

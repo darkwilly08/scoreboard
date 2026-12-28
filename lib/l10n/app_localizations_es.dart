@@ -481,6 +481,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get generala_sheet_layout => 'Vista de planilla';
 
   @override
+  String get board_layout_label => 'Vista de tablero';
+
+  @override
   String get generala_view_scrollable => 'Scroll';
 
   @override

@@ -25,10 +25,12 @@ class TeamBoard extends StatefulWidget {
     super.key,
     required this.team,
     this.quickScoreCoordinator,
+    this.dense = false,
   });
 
   final Team team;
   final QuickScoreCoordinator? quickScoreCoordinator;
+  final bool dense;
 
   @override
   State<TeamBoard> createState() => _TeamBoardState();
@@ -204,8 +206,8 @@ class _TeamBoardState extends State<TeamBoard> {
           )
         : ListView.builder(
             controller: _scrollController,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.xs,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.dense ? 2 : AppSpacing.xs,
               vertical: AppSpacing.sm,
             ),
             itemCount: roundCount,
@@ -221,6 +223,7 @@ class _TeamBoardState extends State<TeamBoard> {
                   child: _LatestRoundPill(
                     total: total,
                     delta: delta,
+                    dense: widget.dense,
                     onUndo: _handleUndoLatest,
                   ),
                 );
@@ -229,6 +232,7 @@ class _TeamBoardState extends State<TeamBoard> {
               return _PastRoundRow(
                 total: total,
                 delta: delta,
+                dense: widget.dense,
               );
             },
           );
@@ -242,6 +246,7 @@ class _TeamBoardState extends State<TeamBoard> {
           progress: progress,
           isDangerProgress: !game.targetScoreWins,
           scorePulseListenable: _quickScoreController.commitPulse,
+          dense: widget.dense,
         ),
         Expanded(
           child: QuickScoreColumnWrapper(
@@ -255,6 +260,7 @@ class _TeamBoardState extends State<TeamBoard> {
         _TeamAddBar(
           enabled: canAddScore,
           teamName: widget.team.name,
+          dense: widget.dense,
           onPressed: _openScoreEntrySheet,
         ),
       ],
@@ -266,10 +272,12 @@ class _PastRoundRow extends StatelessWidget {
   const _PastRoundRow({
     required this.total,
     required this.delta,
+    this.dense = false,
   });
 
   final int total;
   final int delta;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -277,39 +285,79 @@ class _PastRoundRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final deltaText = delta > 0 ? '+$delta' : '$delta';
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xxs,
-        vertical: AppSpacing.xxs + 1,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Flexible(
-            child: Text(
-              '$total',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodyMedium?.tabular.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stackVertical = dense || constraints.maxWidth < 96;
+        if (stackVertical) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 2,
+              vertical: AppSpacing.xxs,
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$total',
+                    maxLines: 1,
+                    style: textTheme.labelMedium?.tabular.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    deltaText,
+                    maxLines: 1,
+                    style: textTheme.labelSmall?.tabular.copyWith(
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.65),
+                      fontWeight: FontWeight.w400,
+                      height: 1.05,
+                    ),
+                  ),
+                ],
               ),
             ),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xxs,
+            vertical: AppSpacing.xxs + 1,
           ),
-          const SizedBox(width: AppSpacing.xxs + 2),
-          Flexible(
-            child: Text(
-              deltaText,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.tabular.copyWith(
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                fontWeight: FontWeight.w400,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  '$total',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.tabular.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
+              const SizedBox(width: AppSpacing.xxs + 2),
+              Flexible(
+                child: Text(
+                  deltaText,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.tabular.copyWith(
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -319,11 +367,13 @@ class _LatestRoundPill extends StatelessWidget {
     required this.total,
     required this.delta,
     required this.onUndo,
+    this.dense = false,
   });
 
   final int total;
   final int delta;
   final VoidCallback onUndo;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -340,30 +390,37 @@ class _LatestRoundPill extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact = constraints.maxWidth < 132;
+        final isCompact = dense || constraints.maxWidth < 132;
+        final isUltraNarrow = constraints.maxWidth < 72;
 
-        final Widget scoreSummary = Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment:
-              isCompact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-          children: [
-            Text(
-              '$total',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.titleMedium?.tabular.copyWith(
-                color: scheme.onSurface,
+        final Widget scoreSummary = FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment:
+                isCompact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$total',
+                maxLines: 1,
+                style: (isUltraNarrow
+                        ? textTheme.labelLarge
+                        : textTheme.titleMedium)
+                    ?.tabular
+                    .copyWith(
+                      color: scheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
               ),
-            ),
-            Text(
-              deltaText,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelSmall?.tabular.copyWith(
-                color: deltaColor,
+              Text(
+                deltaText,
+                maxLines: 1,
+                style: textTheme.labelSmall?.tabular.copyWith(
+                  color: deltaColor,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
 
         final Widget undoButton = IconButton(
@@ -371,12 +428,17 @@ class _LatestRoundPill extends StatelessWidget {
           tooltip: l10n.cancel,
           icon: Icon(
             LucideIcons.undo2,
-            size: 18,
+            size: isUltraNarrow ? 15 : 18,
             color: scheme.onSurfaceVariant,
           ),
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          constraints: BoxConstraints(
+            minWidth: isUltraNarrow ? 30 : 48,
+            minHeight: isUltraNarrow ? 34 : 48,
+          ),
           padding: EdgeInsets.zero,
-          visualDensity: VisualDensity.standard,
+          visualDensity: isUltraNarrow
+              ? VisualDensity.compact
+              : VisualDensity.standard,
         );
 
         return Container(
@@ -384,19 +446,21 @@ class _LatestRoundPill extends StatelessWidget {
             color: scheme.surfaceContainerHigh,
             borderRadius: AppRadius.input,
           ),
-          padding: isCompact
-              ? const EdgeInsets.fromLTRB(
-                  AppSpacing.xs,
-                  AppSpacing.xs,
-                  AppSpacing.xs,
-                  AppSpacing.xxs,
-                )
-              : const EdgeInsets.fromLTRB(
-                  AppSpacing.sm,
-                  AppSpacing.xs,
-                  AppSpacing.xxs,
-                  AppSpacing.xs,
-                ),
+          padding: isUltraNarrow
+              ? const EdgeInsets.fromLTRB(2, AppSpacing.xxs, 2, 2)
+              : isCompact
+                  ? const EdgeInsets.fromLTRB(
+                      AppSpacing.xs,
+                      AppSpacing.xs,
+                      AppSpacing.xs,
+                      AppSpacing.xxs,
+                    )
+                  : const EdgeInsets.fromLTRB(
+                      AppSpacing.sm,
+                      AppSpacing.xs,
+                      AppSpacing.xxs,
+                      AppSpacing.xs,
+                    ),
           child: isCompact
               ? Column(
                   mainAxisSize: MainAxisSize.min,
@@ -422,11 +486,13 @@ class _TeamAddBar extends StatelessWidget {
     required this.enabled,
     required this.teamName,
     required this.onPressed,
+    this.dense = false,
   });
 
   final bool enabled;
   final String teamName;
   final VoidCallback onPressed;
+  final bool dense;
 
   @override
   Widget build(BuildContext context) {
@@ -435,12 +501,14 @@ class _TeamAddBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xs,
-          AppSpacing.xs,
-          AppSpacing.xs,
-          AppSpacing.sm,
-        ),
+        padding: dense
+            ? const EdgeInsets.fromLTRB(2, AppSpacing.xxs + 2, 2, AppSpacing.sm)
+            : const EdgeInsets.fromLTRB(
+                AppSpacing.xs,
+                AppSpacing.xs,
+                AppSpacing.xs,
+                AppSpacing.sm,
+              ),
         child: Semantics(
           button: enabled,
           label: '$teamName +',
@@ -452,7 +520,7 @@ class _TeamAddBar extends StatelessWidget {
               child: FilledButton.tonal(
                 onPressed: enabled ? onPressed : null,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(48, 48),
+                  minimumSize: Size(dense ? 28 : 48, 48),
                   padding: EdgeInsets.zero,
                   shape: RoundedRectangleBorder(
                     borderRadius: AppRadius.input,
@@ -464,7 +532,7 @@ class _TeamAddBar extends StatelessWidget {
                   disabledForegroundColor:
                       scheme.onSurfaceVariant.withValues(alpha: 0.38),
                 ),
-                child: const Icon(LucideIcons.plus, size: 22),
+                child: Icon(LucideIcons.plus, size: dense ? 18 : 22),
               ),
             ),
           ),

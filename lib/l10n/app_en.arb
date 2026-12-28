@@ -259,6 +259,7 @@
     }
   },
   "generala_sheet_layout": "Sheet layout",
+  "board_layout_label": "Board layout",
   "generala_view_scrollable": "Scroll",
   "generala_view_full_grid": "Full grid",
   "generala_dense_subtitle": "Show all players at once without horizontal scrolling",

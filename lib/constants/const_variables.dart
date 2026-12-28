@@ -57,6 +57,7 @@ class PreferenceKeys {
   static const String darkModeKey = "darkMode";
   static const String ownerReadyKey = "ownerReady";
   static const String generalaDenseGridKey = "generalaDenseGrid";
+  static const String boardDenseGridKey = "boardDenseGrid";
   static const String requireLongPressForQuickScoreKey =
       "requireLongPressForQuickScore";
 }

@@ -1596,6 +1596,65 @@ class _QuickRulesSection extends StatelessWidget {
                 ],
               ],
             ),
+            if (!isTruco) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppSectionHeader(title: l10n.board_layout_label),
+              AppSurfaceGroup(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SegmentedButton<bool>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment<bool>(
+                              value: false,
+                              icon: const Icon(LucideIcons.columns3, size: 16),
+                              label: Text(
+                                l10n.generala_view_scrollable,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            ButtonSegment<bool>(
+                              value: true,
+                              icon:
+                                  const Icon(LucideIcons.layoutGrid, size: 16),
+                              label: Text(
+                                l10n.generala_view_full_grid,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                          selected: {gameController.boardDenseGrid},
+                          onSelectionChanged: (selection) {
+                            if (selection.isNotEmpty) {
+                              HapticFeedback.selectionClick();
+                              gameController.setBoardDenseGrid(selection.first);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          l10n.generala_dense_subtitle,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         );
       },

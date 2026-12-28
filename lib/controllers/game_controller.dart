@@ -17,6 +17,7 @@ class GameController extends ChangeNotifier {
   List<Game>? _games;
   Game? _selectedGame;
   bool? _generalaDenseGrid;
+  bool? _boardDenseGrid;
   Match? _ongoingMatch;
   LastPlayDaySummary? _lastPlayDaySummary;
 
@@ -47,6 +48,31 @@ class GameController extends ChangeNotifier {
     try {
       await AppData.sharedPreferences
           .setBool(PreferenceKeys.generalaDenseGridKey, dense);
+    } catch (_) {
+      // Ignore missing prefs in unit tests.
+    }
+    notifyListeners();
+  }
+
+  /// Whether standard scoreboards (e.g. Uno, Diez mil) fit all players
+  /// side-by-side without horizontal scrolling.
+  bool get boardDenseGrid {
+    if (_boardDenseGrid != null) return _boardDenseGrid!;
+    try {
+      return AppData.sharedPreferences
+              .getBool(PreferenceKeys.boardDenseGridKey) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> setBoardDenseGrid(bool dense) async {
+    if (_boardDenseGrid == dense) return;
+    _boardDenseGrid = dense;
+    try {
+      await AppData.sharedPreferences
+          .setBool(PreferenceKeys.boardDenseGridKey, dense);
     } catch (_) {
       // Ignore missing prefs in unit tests.
     }
